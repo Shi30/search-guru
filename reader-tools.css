@@ -1,0 +1,14 @@
+:root{--bg:#fff}body,header,main,footer,#sharedEvidence,.evTitle{background:#fff}#refine{grid-column:1/-1;border-top:1px solid #e3eae6;padding-top:12px;width:100%;font-size:14px}
+#refine summary{color:#155f51;font-weight:600;padding-left:4px}#filterCount{font-weight:400;overflow-wrap:anywhere}#scopeFields{display:grid;grid-template-columns:1.6fr 1.3fr .78fr .78fr;gap:14px;border:0;padding:17px 3px 2px;margin:0;min-width:0}
+#scopeFields label,#form #scopeFields label+label{padding:0;border:0;font-size:13px}#form #scopeFields input,#scopeFields select{display:block;width:100%;border:1px solid #c2d4cc;background:white;border-radius:6px;font-size:14px;font-weight:400;margin-top:4px;padding:7px 9px;min-width:0;height:39px;color:#192f2d}
+.applyRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;grid-column:span 1;align-self:end}
+#scopeFields p{grid-column:1/-1;color:#526963;font-size:13px}#scopeFields label:nth-of-type(5){grid-column:1}#scopeFields label:nth-of-type(7){min-width:135px}
+#scopeFields .btn{padding:8px 11px;font-size:13px}.readAccess{font:600 12px/1.5 'Segoe UI',sans-serif;border-radius:5px;background:#f0f3f5;color:#435768;padding:2px 7px;white-space:nowrap}
+.readAccess.free{background:#dff2e6;color:#15553c}.accessLine{padding:12px 0 2px;font-size:13px}.accessLine a{margin-left:5px}.accessLine .caption{margin:7px 0}.accessLine p{font-size:13px;color:#425b54;margin:5px 0}
+#compareProof{background:#175e51;color:white;border:1px solid #175e51;font-size:14px;padding:10px 16px;border-radius:8px}#compareProof:hover{background:#0d483c}#compareProof[hidden],#fresh[hidden],#autoRow[hidden]{display:none!important}
+#modal.compareMode{width:min(960px,94vw);max-width:960px;padding:24px 28px}
+.proofBlocks{margin-top:16px}.proofBlocks details{border-top:1px solid #cfded6;padding:10px 0}.proofBlocks summary{font-size:16px;font-weight:600;color:#125849;padding:6px 0}.proofPair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.proof{padding:11px 13px;border-left:3px solid #91bdad;background:#f4f8f6;margin:8px 0;overflow-wrap:anywhere}.proof p{margin:5px 0 0;color:#253d38;line-height:1.55}.proof a{font-size:13px}.studyPair,.byPaper{margin-top:14px}.studyPair>.caption{font-size:13px}.scopeLine{font-size:14px;color:#3a665d;overflow-wrap:anywhere;margin-bottom:5px}#form #go{white-space:nowrap}
+@media(max-width:1000px){#scopeFields{grid-template-columns:1fr 1fr}#scopeFields label:nth-of-type(7){min-width:0}}
+@media(max-width:760px){.proofPair{display:block}#modal.compareMode{padding:20px 15px}#scopeFields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}#form #scopeFields label:is(:first-child,:nth-child(2),:nth-child(n+5)),.applyRow{grid-column:1/-1}#form #scopeFields input{font-size:16px}#refine summary{font-size:13px}#scopeFields p{font-size:12px}}
+@media(max-width:450px){nav .beta{display:none}nav .logo{font-size:21px}nav .navitem{font-size:12px}nav{gap:10px}.logo svg{width:21px}}
+
