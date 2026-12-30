@@ -9,7 +9,7 @@ function evidenceLines(r,index,x){
   const bag=tokenize(s,false),hits=q.filter(t=>bag.includes(t)),gap=openCue.test(s);
   if(q.length&&!hits.length&&!gap)return;
   seen.add(s);
-  const back=/\b(previous|previously|prior (?:work|studies)|has been shown|known to|et al\.|reported that|others have|it is believed)\b/i.test(s);
+  const back=/\b(previous|previously|prior (?:work|studies)|(?:has|have|had) been (?:shown|reported|observed)|known to|et\s+al|reported that|others have|other studies|earlier studies|it is believed|according to (?!our\b))\b|\b(?:19|20)\d{2}[a-z]?\b|\[\d+(?:[,\s–-]+\d+)*\]/i.test(s);
   const useful=/\b(we (?:found|observed|find|show|report|demonstrate)|results? (?:show|suggest|reveal)|our (?:findings|data)|reentrant|re-entrant|nonmonotonic)\b/i.test(s);
   const rank=4*hits.length+2*Number(useful)+2*Number(body)+Number(cue.test(s))+Number(at>0)-6*Number(back);
   out.push({s,where,body,section,index,gap,back,hits,rank,bag})
@@ -23,6 +23,9 @@ function evidenceLines(r,index,x){
 }
 function claimFor(line,keys){
  const s=line.s;
+ // Do not treat loss of an effect or a change of regime as the same observation.
+ if(/\b(disappear\w*|vanish\w*|abolish\w*|absen\w*|unaffected|unchanged|lost|loss|except|revers\w*|opposing|no longer|fails?|only when|while|did not|ruled out)\b/i.test(s))return;
+ if(line.body&&!/\b(we|our|here|this study|these results|these data|this work)\b/i.test(s)&&!/^results?\b/i.test(line.section))return;
  if(line.back||line.gap||/[?]/.test(s)||/\b(not|never|no|lack(?:ed|s)?|non.?significant|failed to|without|neither|didn.t|may|might|could|would|hypothesi[sz]\w*|possibly|potentially|expected|whether|unlike|versus|whereas|although|despite|instead|contrary|few studies|it is proposed)\b/i.test(s))return;
  const here=keys.filter(t=>line.bag.includes(t));
  if(here.length<2)return;
