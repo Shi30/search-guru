@@ -1,7 +1,7 @@
 // Comparisons use exact source sentences. No generated scientific conclusions.
 const openCue=/\b(remain(?:s)? (?:largely |poorly |only partially |still )?(?:unclear|unknown|uncertain|unresolved|elusive|poorly understood|incompletely understood|to be (?:determined|established|investigated|explored|elucidated))|open question|not yet (?:clear|known|understood|established)|future (?:work|research|studies|investigations)|further (?:investigation|research|work|studies|experiments) (?:is|are|will be) (?:needed|required|necessary)|has yet to be|cannot rule out|could not determine)\b/i;
 const directionCue=/\b(increas(?:e|ed|es)|raises?|raised|enhanc(?:e|ed|es)|promot(?:e|ed|es)|facilitat(?:e|ed|es)|improv(?:e|ed|es)|decreas(?:e|ed|es)|lower(?:s|ed)?|reduc(?:e|ed|es)|suppress(?:ed|es)?|inhibit(?:s|ed)?|prevent(?:s|ed)?|impair(?:s|ed)?)\b/ig;
-const contextCue=/\b(low|high|higher|lower|intermediate|early|late|in vitro|in vivo|wild.?type|mutant|adults?|children|male|female|mice|humans?|[0-9]+(?:[.][0-9]+)?\s*(?:mg|k|mm|m|nm|kg|°c|hours?|days?))\b/ig;
+const contextCue=/\b(low|high|higher|lower|intermediate|early|late|in vitro|in vivo|wild.?type|mutant|adults?|children|male|female|mice|humans?|[0-9]+(?:[.][0-9]+)?(?:\s*[-–]\s*[0-9]+(?:[.][0-9]+)?)?\s*(?:mg|k|mm|m|nm|kg|°c|hours?|days?))\b/ig;
 function evidenceLines(r,index,x){
  const out=[],seen=new Set(),q=x.all;
  function include(s,where,body,section,at){
@@ -62,7 +62,7 @@ function compareEvidence(rows,x){
  for(const group of pairs.values()){
   for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++){
    const a=group[i],b=group[j];if(a.line.index===b.line.index)continue;
-   const flags=c=>uniq((c.line.s.match(contextCue)||[]).map(norm)).sort().join(', ');
+   const flags=c=>uniq((c.line.s.match(contextCue)||[]).map(v=>/^\d/.test(v)?v:norm(v))).sort().join(', ');
    const conditions=[flags(a),flags(b)],different=conditions[0]!==conditions[1];
    const same=a.sign===b.sign;
    (same?agreements:conflicts).push({a,b,different,conditions,rank:a.line.rank+b.line.rank})
@@ -78,7 +78,7 @@ function comparisonView(){
  const label=t=>esc(labels[t]||t);
  const citation=z=>{
   const r=rows[z.index];
-  return '<div class="proof"><button class="link" data-inspect="'+z.index+'">#'+(z.index+1)+' · '+esc(r.author)+' ('+r.year+') ↗</button> · '+link(doiURL(r.doi),'DOI')+'<div class="caption">'+esc(z.where)+' · '+esc(r.kind)+'</div><p>“'+esc(z.s)+'”</p></div>'
+  return '<div class="proof"><button class="link" data-inspect="'+z.index+'">#'+(z.index+1)+' · '+esc(r.author)+' ('+r.year+') ↗</button> · '+link(doiURL(r.doi),'DOI')+'<div class="caption">'+esc(z.where)+' · '+esc(r.kind)+(z.body&&r.full.url?' · '+link(r.full.url,'Article'):'')+'</div><p>“'+esc(z.s)+'”</p></div>'
  };
  const relation=c=>label(c.a)+' → '+label(c.b);
  const describe=c=>c.sign==='reentrant'?'reentrant pattern':c.sign==='positive'?'increase or promotion':'decrease or inhibition';
@@ -87,9 +87,9 @@ function comparisonView(){
   return items.map(({a,b,different,conditions})=>'<div class="studyPair"><b>'+relation(a)+' · '+describe(a)+(b.sign!==a.sign?' vs. '+describe(b):'')+'</b><p class="caption">'+(different?'Different condition terms · '+esc(conditions.map(t=>t||'unspecified').join(' / '))+'. Compare the systems before interpreting this pair.':'Check that the systems, methods and conditions are comparable.')+'</p><div class="proofPair">'+citation(a.line)+citation(b.line)+'</div></div>').join('')
  }
  const count=rows.filter(r=>r.full?.chunks?.length).length,busy=rows.some(r=>r.reading);
- const title=shortQuery(x);
- pop('<div class="kicker">Evidence comparison · '+rows.length+' papers</div><h2>'+esc(title)+'</h2><p>Checked '+rows.length+' abstracts and '+count+' accessible article texts. '+(busy?'More articles are loading. ':'')+'<button class="link" id="refreshProof">Refresh evidence ↻</button></p><p>These are leads for reading. A rule checks shared terms and explicit direction words in a sentence. It can misread context, miss negation or confuse a cited result with a new finding. Shared terms alone do not count as agreement.</p>'+
- '<div class="proofBlocks"><details open><summary>Possible agreement · '+agreements.length+' pairs</summary>'+showPairs(agreements,'No comparable same-direction claims were detected. The papers may still agree.')+'</details><details open><summary>Possible contradictions · '+conflicts.length+' pairs</summary><p>Opposing directions can result from different samples, doses or endpoints. These pairs need human review.</p>'+showPairs(conflicts,'No opposing directions detected in comparable wording. This cannot establish consensus.')+'</details><details open><summary>Open questions authors mention · '+gaps.length+' papers</summary><p>A gap named by an author may motivate the study, be resolved later in that paper, or be answered elsewhere.</p>'+(gaps.length?gaps.map(citation).join(''):'<p>No explicit open-question wording found for this search in the text checked.</p>')+'</details><details><summary>Evidence by paper · '+rows.length+'</summary>'+rows.map((r,i)=>{
+ const title=shortQuery(x),tally=(n,label)=>n+' '+label+(n===1?'':'s');
+ pop('<div class="kicker">Evidence comparison · '+tally(rows.length,'paper')+'</div><h2>'+esc(title)+'</h2><p>Checked '+tally(rows.length,'abstract')+' and '+tally(count,'accessible article text')+'. '+(busy?'More articles are loading. ':'')+'<button class="link" id="refreshProof">Refresh evidence ↻</button></p><p>These are leads for reading. A rule checks shared terms and explicit direction words in a sentence. It can misread context, miss negation or confuse a cited result with a new finding. Shared terms alone do not count as agreement.</p>'+
+ '<div class="proofBlocks"><details open><summary>Possible agreement · '+tally(agreements.length,'pair')+'</summary>'+showPairs(agreements,'No comparable same-direction claims were detected. The papers may still agree.')+'</details><details open><summary>Possible contradictions · '+tally(conflicts.length,'pair')+'</summary><p>Opposing directions can result from different samples, doses or endpoints. These pairs need human review.</p>'+showPairs(conflicts,'No opposing directions detected in comparable wording. This cannot establish consensus.')+'</details><details open><summary>Open questions authors mention · '+tally(gaps.length,'paper')+'</summary><p>A gap named by an author may motivate the study, be resolved later in that paper, or be answered elsewhere.</p>'+(gaps.length?gaps.map(citation).join(''):'<p>No explicit open-question wording found for this search in the text checked.</p>')+'</details><details><summary>Evidence by paper · '+rows.length+'</summary>'+rows.map((r,i)=>{
   const lines=all[i],z=lines.find(l=>l.body&&!l.back&&!l.gap)||lines.find(l=>!l.back&&!l.gap)||lines[0];
   return '<div class="byPaper"><strong>#'+(i+1)+' '+esc(r.title)+'</strong> '+accessTag(r)+(z?citation(z):'<p>No matching passage. '+link(doiURL(r.doi),'Check original')+'</p>')+'</div>'
  }).join('')+'</details></div>');

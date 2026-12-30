@@ -18,6 +18,8 @@ Access badges report what the indexes list. A free copy may be a manuscript or p
 
 Scores measure textual relevance. A metadata match cannot certify peer review or scientific correctness. Public indexes have coverage gaps and request limits. Check partial-search warnings and open the original paper before citing it. No matches means this search could not establish a close match.
 
+For accessible articles with a PMC identifier, the reader tries Europe PMC and then PubMed Central via NCBI. Both copies must pass the same DOI and title checks before use. The comparison displays the source and section for article passages.
+
 ## Privacy
 
 Search terms, filter values and paper identifiers go to external scholarly services. Use public research questions. Bookmarks, tracked searches and pilot feedback stay in this browser unless you export them. The model and PDF reader run locally. See **Coverage & privacy** and **Model & licenses** in the app footer.

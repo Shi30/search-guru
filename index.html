@@ -681,6 +681,17 @@ function fullURL(r){
  }
  return ''
 }
+let nextArchiveRequest=0;
+async function archiveText(r){
+ const wait=Math.max(0,nextArchiveRequest-Date.now());
+ nextArchiveRequest=Date.now()+wait+460;
+ if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+ const addr='https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id='+r.pmc.slice(3)+'&retmode=xml';
+ const raw=new TextDecoder().decode(await bytesFrom(addr,30000));
+ const chunks=xmlDoc(r,raw);
+ if(chunks.length<3)throw Error('No readable article body in the archive.');
+ return {chunks,source:'PubMed Central',url:'https://pmc.ncbi.nlm.nih.gov/articles/'+r.pmc+'/'}
+}
 async function getBody(r,file){
  if(file){
  if(file.size>20000000)throw Error('File exceeds 20 MB');
@@ -691,7 +702,8 @@ async function getBody(r,file){
  const raw=new TextDecoder().decode(await bytesFrom('https://www.ebi.ac.uk/europepmc/webservices/rest/'+r.pmc+'/fullTextXML',65000));
  const chunks=xmlDoc(r,raw);
  if(chunks.length>2)return {chunks,source:'Europe PMC',url:'https://pmc.ncbi.nlm.nih.gov/articles/'+r.pmc+'/'}
- }catch(err){if(!fullURL(r))throw err}
+ }catch(err){/* The alternate archive is checked against the same DOI and title. */}
+ try{return await archiveText(r)}catch(err){if(!fullURL(r))throw err}
  }
  const url=fullURL(r);if(!url)throw Error('No readable open text link');
  return {chunks:await pdfDoc(r,await bytesFrom(url,23000)),source:url.includes('arxiv.org/')?'arXiv PDF · version may differ':'Open PDF · version may differ',url}
@@ -733,7 +745,12 @@ async function inspectText(r,D,file){
  if(!file&&!r.pmc&&!fullURL(r)){r.bodyError='No accessible full text in these indexes.';return}
  r.reading=true;refreshPanel(r,D);
  try{r.full=await readBody(r,D.x,file);r.bodyError=''}
- catch(e){r.bodyError=file?'Could not verify this PDF. '+e.message:'Open text unavailable or identity check failed.'}
+ catch(e){
+  r.bodyError=file?'Could not verify this PDF. '+e.message:
+   /mismatch|identity/i.test(e.message)?'Article identifiers or title did not match. This text was excluded.':
+   /fetch|network|timeout|timed out|unavailable/i.test(e.message)?'The browser could not retrieve a readable copy. Try the article link or attach a PDF you can access.':
+   'Could not check article text. '+e.message
+ }
  finally{r.reading=false;refreshPanel(r,D)}
 }
 async function inspectTop(D,rows){
