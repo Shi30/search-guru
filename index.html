@@ -1,0 +1,1215 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Search Guru · Research reader</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f7f3;--ink:#172f30;--mute:#526867;--green:#096655;--line:#d9e1db;--mint:#e4f2eb;--ser:Georgia,'Times New Roman',serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Segoe UI',Arial,sans-serif}
+a,button{color:var(--green);cursor:pointer;text-underline-offset:3px}
+a:hover,button.link:hover{text-decoration:underline}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{background:none;border:0;padding:0;cursor:pointer}
+button,a,select,input{outline-offset:4px}button:focus-visible,a:focus-visible{outline:2px solid #bd713d}
+h1,h2,h3,p{margin:0}svg{vertical-align:middle;flex-shrink:0}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{width:min(1240px,94%);margin:auto}
+nav,.row,.meta,.actions,.navitem,.tabs,.filters,.tools,.titlebar,.links{display:flex;align-items:center;gap:12px}
+nav{height:68px;gap:28px}
+.logo{display:flex;gap:9px;align-items:center;font:bold 26px var(--ser);letter-spacing:-1px;margin-right:auto}
+.navitem{font-size:14px;gap:7px;font-weight:600}
+.navitem:hover,.link:hover,.tab:hover{color:var(--green)}
+nav .selected{color:var(--green);box-shadow:0 2px var(--green)}
+main{padding:28px 0 38px}
+.titlebar,.tools{justify-content:space-between;flex-wrap:wrap}
+h1{font:normal clamp(30px,3vw,40px)/1.14 var(--ser);letter-spacing:-1.35px}
+.caption,.meta,.sub,footer{color:var(--mute);font-size:13px}
+.link{font-size:13px;color:var(--green);font-weight:600}
+form{display:grid;grid-template-columns:1fr 2.3fr auto;align-items:stretch;gap:8px;padding:10px;background:white;border:1px solid #cbd8d0;box-shadow:0 3px 9px #15362d06;border-radius:13px;margin:18px 0 10px}
+label{font-size:12px;font-weight:650;color:var(--mute);display:block;padding:2px 11px}
+form label+label{border-left:1px solid var(--line);padding-left:20px}
+input,textarea{width:100%;border:none;display:block;font-size:16px;padding:3px 0 2px;min-width:0;color:var(--ink);font-weight:500;background:transparent}
+input:focus,textarea:focus{outline:0;box-shadow:0 1px var(--green)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #cbd9d3;padding:9px 14px;background:white;font-size:14px;font-weight:600;border-radius:8px;text-decoration:none;color:var(--green)}
+.btn:hover{background:var(--mint);text-decoration:none}.primary{background:var(--green);border-color:var(--green);color:white}.primary:hover{background:#064a3f}
+.btn:disabled{opacity:.55;cursor:progress}
+#status{font-size:13px;line-height:1.6;color:var(--mute);margin-bottom:16px;overflow-wrap:anywhere}
+#status button{margin-left:10px}
+#answer{border-radius:12px;background:#e6f0e9;padding:16px 21px;display:flex;gap:15px;align-items:flex-start;color:#214c42;margin:15px 0 21px}
+#answer p{max-width:1020px}
+#answer button{color:#075a49;font-size:13px;font-weight:650;text-decoration:underline;text-underline-offset:2px}
+#answer b{font-size:15px}
+.tabs{gap:23px;overflow-x:auto;border-bottom:1px solid var(--line);margin:14px 0 16px}
+.tab{font-size:14px;color:var(--mute);padding:10px 0 12px;white-space:nowrap;border-bottom:3px solid transparent;font-weight:600}
+.tab.selected{border-color:var(--green);color:var(--green)}
+.tab small{font-size:12px;background:#e6ebe5;border-radius:6px;padding:2px 6px;margin-left:5px}
+.tab.selected small{background:#d2e9dd}
+.tools{margin:0 0 14px}.filters{gap:8px;flex-wrap:wrap}
+select{padding:7px 9px;background:white;border:1px solid var(--line);border-radius:7px;font-size:13px;font-weight:500}
+#count{font-weight:650}.results{display:grid;grid-template-columns:1.42fr 1fr;gap:21px;align-items:start}
+#list{display:grid;gap:11px;min-width:0}
+.card,aside,.empty,dialog{border:1px solid var(--line);background:white;border-radius:12px;overflow-wrap:anywhere}
+.card{position:relative;display:flex;align-items:flex-start;gap:14px;padding:18px;cursor:pointer;transition:border-color .15s}
+.card:hover{border-color:#71a08e}
+.card.active{border:1px solid var(--green);box-shadow:inset 3px 0 var(--green)}
+.num{font:21px var(--ser);color:#617b71;min-width:24px}
+.active .num{color:var(--green)}
+.inner{flex:1;min-width:0}
+.meta{flex-wrap:wrap;line-height:1.4;gap:5px 9px}
+.badge{background:var(--mint);color:#135f4d;font-size:12px;font-weight:650;border-radius:5px;padding:3px 7px}
+.pre{color:#80501e;background:#faf0da}.rev{background:#eaeafa;color:#4b4b94}
+.book{margin-left:auto;align-self:flex-start;padding:3px;color:#58736c}
+.book:hover,.book.on{color:var(--green)}
+.paperTitle{font:600 20px/1.24 var(--ser);letter-spacing:-.35px;text-align:left;margin:8px 0 7px;display:block}
+.paperTitle:hover{color:var(--green)}
+.card p{color:#385151;font-size:14px;margin-top:8px}
+.score{color:var(--green);font-weight:700;font-size:14px}
+.actions{margin-top:12px;gap:8px;flex-wrap:wrap}
+aside{position:sticky;top:12px;padding:22px;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin}
+.kicker{text-transform:uppercase;font-size:11px;font-weight:bold;letter-spacing:1.55px;color:var(--green)}
+aside h2,dialog h2{font:normal 26px/1.2 var(--ser);letter-spacing:-.65px;margin:12px 0 9px}
+aside h3,dialog h3{font-size:14px;margin:15px 0 3px}
+aside p,dialog p,dialog li{font-size:14px;line-height:1.55;color:#344f4f}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.links{flex-wrap:wrap;gap:7px 14px;font-size:13px;font-weight:600;margin-top:10px}
+details{margin-top:14px;font-size:13px;color:var(--mute)}
+summary{cursor:pointer;font-weight:600;color:var(--green)}
+details p{font-size:13px;margin-top:6px}
+dialog{max-width:min(620px,94vw);max-height:85vh;color:inherit;padding:25px}
+dialog::backdrop{background:#071a1c73}
+dialog p{margin:9px 0}
+#close{float:right;font-size:24px;padding:0 6px}
+.empty{padding:27px}
+footer{margin:28px 0 0;border-top:1px solid var(--line);padding:14px 0}
+[hidden]{display:none!important}
+@media(max-width:960px){form{grid-template-columns:1fr 2fr}form .btn{padding:8px}.results{grid-template-columns:1.15fr 1fr;gap:12px}.card,aside{padding:14px}.num{display:none}.tabs{gap:17px}nav{gap:15px}}
+@media(max-width:760px){main{padding-top:20px}.results{display:block}.wrap{width:93%}nav{gap:13px;height:60px}.navitem{font-size:13px}.navitem svg{display:none}.logo{font-size:22px}.logo svg{width:26px}.tabs{gap:16px}.tools{gap:9px}aside{position:static;max-height:none;margin:0 0 6px}#answer{padding:12px;font-size:14px}#answer>svg{display:none}form{grid-template-columns:1fr 1fr;gap:5px}form label{grid-column:1/-1;padding:3px 6px}form label+label{border:0;border-top:1px solid var(--line);padding:7px 6px}.btn{font-size:13px}.filters{gap:6px}.card .book{position:absolute;right:12px;top:12px}.card .meta:first-child{padding-right:22px}.paperTitle{font-size:19px}.titlebar{gap:7px}.card{gap:7px}#home{display:none}.tabs{margin-bottom:12px}}
+@media print{aside,form,nav,.tabs,.tools,.book,footer{display:none}.results{display:block}.card{break-inside:avoid;margin:8px}}
+textarea{resize:vertical;line-height:1.35;font-family:inherit;min-height:29px;field-sizing:content} @media(max-width:760px){.tabs{flex-wrap:wrap;gap:4px 16px}.tab{padding:6px 0}textarea{min-height:49px}.filters{flex-wrap:wrap}#export{padding:5px!important}.logo{flex-shrink:0}}
+#status{margin:0;flex:1}
+#bar{width:100%;accent-color:var(--green);margin-top:16px;height:9px}
+#landing{margin:33px 0;background:#e5efe7;border:1px solid #d8e4dc;border-radius:15px;padding:clamp(16px,3vw,39px)}
+.welcome h2{font:normal clamp(27px,3vw,39px)/1.16 var(--ser);letter-spacing:-1px;margin:12px 0}
+.welcome p{max-width:680px;color:#3c5951}
+.intro{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-top:28px}
+.intro div{border-top:1px solid #adcbc0;padding:16px 12px 0 0}
+.intro b{color:var(--green)}.intro p{color:#354f47;font-size:14px;margin-top:7px}
+#funnel{display:flex;margin:20px 0 10px;gap:9px}
+.step{padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:white;text-align:left;flex:1;position:relative}
+.step:hover,.step:focus-visible{border-color:#007461}.step:last-child{background:#0d5d51;color:white}.step strong{font:normal 30px/1 var(--ser);display:block}
+.step span{display:block;font-size:13px;margin-top:5px;font-weight:600}
+.step:not(:last-child):after{content:"›";position:absolute;right:13px;top:calc(50% - 17px);color:#70978b;font-size:23px}
+#summary{flex-wrap:wrap;font-size:13px;color:#4e6462;gap:4px 12px}
+#summary .link{font-weight:600}
+.card{padding:15px;gap:10px}
+.card .num{font-size:18px}
+.paperTitle{font-size:19px}
+#export{padding:6px 11px}
+.meter{display:grid;grid-template-columns:minmax(120px,1.6fr) 1fr auto;align-items:center;gap:10px;font-size:13px;padding:4px 0}
+.track{background:#e3ece7;height:7px;border-radius:10px;overflow:hidden}
+.track span{display:block;background:#247361;height:100%}
+.meter b{text-align:right;min-width:56px;font-weight:600}
+.tag{font-size:12px;padding:3px 7px;border-radius:5px;background:#e8eee9;display:inline-block;margin:1px;color:#35584e}
+aside h2{font-size:23px}
+aside .sectiontabs{display:flex;gap:15px;border-bottom:1px solid var(--line);margin:10px 0}
+aside p{overflow-wrap:anywhere}
+#modal{width:750px;max-width:94vw}#modal h2{margin-right:25px}
+#modal ul{padding-left:18px}#modal li{margin:5px 0}
+.sourceRow{border-bottom:1px solid var(--line);padding:12px 0;font-size:14px}
+.sourceRow p{font-size:13px;margin:5px 0}.sourceRow a{font-size:13px}
+.neighbor{display:block;text-align:left;margin:8px 0;border-left:3px solid #abd0bc;background:#f2f7f2;padding:9px 11px;border-radius:0 8px 8px 0;font-size:14px;line-height:1.35;width:100%}
+.neighbor:hover{background:#e4f2eb}
+.neighbor span{display:block;margin-top:5px;color:#486560;font-size:12px}
+#lookup{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:13px 0}
+dialog .row{flex-wrap:wrap}
+.shade{background:#edf4ed;border-radius:8px;padding:12px 14px;margin:13px 0}
+.shade p{margin-top:5px}
+.signal{font-size:13px;color:#536b63}
+.sentence{color:#184f43;background:#ebf4ec;padding:2px 1px}
+#tabs{margin-top:6px}
+#body h3{margin:14px 0 3px}
+.reference{margin-top:10px;color:var(--green);font-weight:600;font-size:13px}
+#form textarea{resize:none}
+@media(max-width:960px){#go{grid-column:1/-1}.intro{grid-template-columns:1fr 1fr}.step{padding:11px}.step:after{display:none}}
+@media(max-width:760px){#funnel{gap:5px;display:grid;grid-template-columns:repeat(5,1fr)}.step strong{font-size:22px}.step{padding:9px 4px;text-align:center}.step span{font-size:11px}.step:last-child span{white-space:normal}#home{display:flex}nav{gap:9px}.navitem{font-size:12px}nav #home{display:none}.logo{font-size:20px}.intro{gap:11px}.intro div{padding:9px 0}.intro p{font-size:13px}#detail{padding:14px}.card .book{top:9px}.filters select{padding:6px}.titlebar{gap:10px}#summary{font-size:12px}#modal{padding:16px}.filters{gap:5px}}
+@media(max-width:390px){.intro{grid-template-columns:1fr}.step span{font-size:10px}.step{padding:9px 2px}.navitem{font-size:11px}}
+
+.map{margin:10px 0}.jumpNode{cursor:pointer}.jumpNode:hover rect,.jumpNode:focus rect{stroke:var(--green);stroke-width:2}.tie{background:#e7f1e9;padding:7px 11px;border-radius:6px;color:#214d44;line-height:1.65}.tie button{text-decoration:underline;text-underline-offset:2px}
+#rateForm{display:grid;grid-template-columns:1fr 1fr;border:none;padding:0;box-shadow:none}#rateForm label{border:0;padding:6px 0}#rateForm label:nth-child(n+3){grid-column:1/-1}#rateForm select{display:block;width:100%}#rateForm textarea{border:1px solid var(--line);border-radius:6px}#rateForm input{width:auto}#rateForm .row{display:flex}#rateForm button{grid-column:1/-1}
+:root{--green:#126658;--bg:#f7f8f6;--mint:#daf0e7;--ink:#152e33;--ser:Georgia,serif}
+body{font-family:"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1320px}header{background:#fcfefa}.logo{font-size:29px}
+#bar{accent-color:#286f67}
+#landing{background:#153f42;color:white;position:relative;overflow:hidden;padding:36px;border:0;margin:26px 0 16px}
+#landing .kicker{color:#a7dfca}
+#landing h2{font:normal 36px/1.12 var(--ser);max-width:680px;margin:12px 0}
+#landing p{color:#c8dcd7;max-width:620px;margin:12px 0}
+#landing .journal{width:67%;position:relative;z-index:2}
+#landing svg{position:absolute;right:0;top:0;height:100%;width:35%}
+.pillset{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.pillset button{color:white;background:#ffffff0b;border:1px solid #94bfb58c;border-radius:20px;font-size:13px;padding:7px 15px}
+.pillset button:hover{background:#ffffff20}
+#three{background:#17484a;color:white;border-radius:7px;padding:8px 13px;font-weight:600}
+#three:hover{background:#146b5e}
+#tools3{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 12px}
+#tools3 label{display:flex;gap:7px;align-items:center;font-size:13px;cursor:pointer;padding:0}
+#tools3 input{width:16px;height:16px;accent-color:#116657}
+#tools3 .caption{margin-right:auto}
+#funnel{margin-top:12px}
+.step{padding:11px 16px}.step strong{font-size:25px}.step span{margin-top:0}
+.results{grid-template-columns:minmax(0,1fr) minmax(0,1.03fr)}
+#detail{padding:20px 22px;border-color:#ccd9d0}
+#detail h2{font-size:21px}
+.card p{font-size:14px}.card .paperTitle{font-size:19px}
+.sectiontabs .tab{padding:8px 0}
+#detail .links{font-size:12px}
+.card.active{background:#fbfefa;box-shadow:inset 3px 0 var(--green)}
+.takeaway{padding:14px 15px;background:linear-gradient(125deg,#e0f0ed,#edf4eb);border-radius:11px;border:1px solid #d8e9e2;margin:12px 0}
+.rel{display:grid;justify-items:center;gap:4px;width:100%}.rel>div{background:#ffffffbc;padding:9px 12px;border:1px solid #d1dfdb;border-radius:7px;font:16px/1.3 Georgia;text-align:center}.rel>b{display:flex;gap:5px;align-items:center;color:#126658;font-size:13px}.rel i{font-size:18px;font-style:normal}.sketch{display:flex;align-items:center;gap:12px;margin:13px 0 10px}
+.sketch>div:first-child{text-align:center;min-width:98px}
+.sketch small{text-align:center;display:block}
+.sketch svg{max-width:100%}.takeaway small{font-size:11px;color:#4b6c66}
+.parts>div{display:flex;gap:8px;align-items:flex-start;font:normal 17px/1.38 var(--ser)}
+.parts>div+div{margin-top:9px;padding-top:8px;border-top:1px solid #bfd8cd}
+.parts b{font:600 13px/23px 'Segoe UI';background:#196758;border-radius:20px;color:white;min-width:23px;text-align:center}
+mark{background:#ffebad;color:#19383b;border-radius:2px}#articleBody{margin:14px 0;border-top:1px solid #d8ded8;padding-top:2px}
+#articleBody .titlebar{margin:12px 0 5px}
+#articleBody h3{margin:0}
+#articleBody .caption{font-size:12px;margin:8px 0}
+.upload{border:1px solid #cad6d0;background:white;font-size:12px;color:var(--green);border-radius:6px;cursor:pointer;padding:5px 9px}
+.upload:hover{background:#e5f1ec}
+#articleBody details[open]{background:#f6f8f6;padding:11px;border-radius:8px}
+#articleBody details[open] p{font-size:14px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tri>div{border:1px solid var(--line);padding:16px;border-radius:10px;background:#f7f9f4}
+.tri h3{font:600 19px/1.22 var(--ser)}
+dialog.wide{width:min(1150px,96vw)}
+.unavailable{color:#894d1e}
+.abstract-link{font-size:12px;padding:3px 7px;border-radius:5px;background:#edf1fa;color:#344f87}
+#licenses{font-size:12px}
+@media(max-width:960px){.step{padding:10px}.results{grid-template-columns:1fr 1fr}.tri{grid-template-columns:1fr}.sketch{flex-direction:column}.sketch small{display:none}}
+@media(max-width:760px){.results{display:block}#landing .journal{width:100%}#landing svg{display:none}#landing{padding:20px}#landing h2{font-size:27px}#detail{padding:13px}.step{padding:9px 3px}.step strong{font-size:22px}.logo{font-size:22px}.sketch{gap:6px}.parts>div{font-size:16px}footer .row{flex-wrap:wrap}#tools3 label{font-size:12px}.navitem{font-size:12px}}
+
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}.finding{border-radius:8px;padding:9px;background:#ffffffa8;font:16px/1.34 Georgia;color:#1c3941}.up svg{color:#157055}.down svg{color:#af6528}.finding svg{display:block;margin-bottom:6px}@media(max-width:450px){.duo{grid-template-columns:1fr}.finding{display:flex;gap:7px;align-items:center}} .beta{font:600 12px system-ui;letter-spacing:.04em;padding:4px 8px;background:#d8ece3;color:#10594d;border-radius:7px}#matchState{margin:16px 0 10px;background:#e7f2ed;border-radius:12px;padding:15px 20px;line-height:1.55;font-size:14px;color:#204849}#matchState strong{font-size:18px;margin-right:13px}#matchState summary{font-weight:bold;cursor:pointer;margin-top:4px}#matchState .warn{color:#8b4313}#three[hidden]{display:none}.caution{font-size:13px;color:#905020;line-height:1.45;margin-top:7px}.warn{font-weight:600}</style></head>
+<body>
+<header><nav class="wrap">
+<button id="brand" class="logo" aria-label="Search Guru home"><svg width="34" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M2 23l15 9 16-9M2 16l15 9 16-9" stroke="#087660" stroke-width="3" stroke-linejoin="round"/><path fill="#125a50" d="M1 10L17 1l16 9-16 9z"/><circle cx="27" cy="6" r="5" fill="#d99a48" stroke="white" stroke-width="2"/></svg>Search Guru <small class="beta">Beta</small></button>
+<button class="navitem selected" id="home">Explore</button>
+<button class="navitem" id="saved">Saved (0)</button>
+<button class="navitem" id="about">Scoring guide</button>
+</nav></header>
+<main class="wrap">
+<div class="titlebar"><h1 id="heading">What do you want to understand?</h1><div class="row"><button id="watch" class="link">Tracked searches</button><button id="reset" class="link">Try an example</button></div></div>
+<form id="form">
+<label>Topic or keywords<input id="keyword" value="IDPs" required maxlength="160" autocomplete="off"></label>
+<label>Research question<textarea rows="1" id="question" maxlength="350" autocomplete="off">How does salt concentration affect IDP phase separation?</textarea></label>
+<button class="btn primary" id="go" type="submit"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>Search &amp; verify</button>
+</form>
+<div class="titlebar"><div id="status" role="status"></div><button class="link" id="cancel" hidden>Cancel</button></div>
+<progress hidden id="bar"></progress>
+<section id="landing">
+<div class="journal"><span class="kicker">Research reading room</span><h2>Which papers are worth your time?</h2>
+<p>Get up to ten close matches. Read the key passages, compare findings and follow the citations. Try an example below.</p>
+<div class="pillset"><button data-example="IDPs" data-question="How does salt concentration affect IDP phase separation?">Biophysics</button><button data-example="IDPs" data-question="Do folded domains reverse the salt dependence of hnRNPA1 phase separation compared with its isolated low-complexity domain?">Specific IDP question</button><button data-example="Perovskite solar cells" data-question="How does humidity affect stability?">Materials chemistry</button><button data-example="Graph coloring" data-question="How does maximum degree affect the chromatic number?">Mathematics</button><button data-example="Machine learning" data-question="How does pruning affect inference latency?">Computing</button></div></div>
+<svg viewBox="0 0 375 310" aria-hidden="true">
+<g stroke="#75a099" fill="none" stroke-width="1.4"><circle cx="202" cy="159" r="135" opacity=".45"/><circle cx="202" cy="159" r="89" opacity=".5"/><path d="M35 163L100 77 201 46 301 101 345 203 232 278 107 249Z M35 163L170 131 201 46M100 77L170 131 107 249 226 207 345 203M170 131L301 101 226 207Z M232 278L226 207M35 163L107 249" /><path d="M100 77Q176 68 226 207Q257 157 301 101" stroke="#f2c27e" stroke-width="2" stroke-dasharray="5 5"/></g>
+<g fill="#a4dcca"><circle cx="35" cy="163" r="9"/><circle cx="100" cy="77" r="21"/><circle cx="201" cy="46" r="9"/><circle cx="170" cy="131" r="12"/><circle cx="107" cy="249" r="11"/><circle cx="345" cy="203" r="6"/><circle cx="232" cy="278" r="7"/></g><circle cx="226" cy="207" r="32" fill="#efbd78"/><circle cx="301" cy="101" r="24" fill="#c6d0fb"/><g stroke="#204849" stroke-width="3" stroke-linecap="round"><path d="M92 73h16M92 80h11M214 198h24M214 207h24M214 216h16M292 96h18M292 105h13"/></g></svg>
+</section>
+<section hidden id="workspace">
+<div id="matchState" aria-live="polite"></div><div id="tools3"><button id="three">Compare three papers</button><span class="caption" id="bodyCount"></span><button class="link" id="fresh">Recent leads ↗</button><label><input type="checkbox" id="auto">Check feeds every 5 min</label></div><div id="funnel"></div>
+<div class="row" id="summary"></div>
+<div id="tabs" class="tabs"></div>
+<div class="tools"><div class="row"><span id="count"></span><button class="link" id="audit">Search audit ↗</button></div>
+<div class="filters"><select id="profile" aria-label="Score weights"><option value="Balanced">Balanced</option><option value="Question">Question first</option><option value="Lexical">Text only</option><option value="Title">Title first</option></select>
+<select id="sort" aria-label="Sort"><option value="best">Best match</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="cited">Most cited</option></select>
+<select id="decade" aria-label="Decade"></select>
+<select id="size" aria-label="Results shown"><option value="3">Top 3</option><option value="10" selected>Top 10</option><option value="5">Top 5</option><option value="9999">All results</option></select>
+<button id="export" class="btn">CSV ↓</button></div></div>
+<div class="results"><div id="list"></div><aside id="detail"></aside></div></section>
+<footer><div class="titlebar"><span>Developed by Shivam Pandit · Beta</span><div class="row"><button class="link" id="feedback">Pilot feedback</button><button class="link" id="licenses">Model &amp; licenses</button><button class="link" id="compare">Other platforms ↗</button><button class="link" id="privacy">Coverage &amp; privacy</button></div></div></footer>
+</main>
+<dialog id="modal"><button id="close" aria-label="Close">×</button><div id="body"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),enc=encodeURIComponent;
+const norm=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/\p{Mark}/gu,'').replace(/α/g,' alpha ').replace(/β/g,' beta ').replace(/γ/g,' gamma ').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const packed=s=>norm(s).replaceAll(' ','');
+const strip=s=>String(s||'').replace(/<\/?(?:sub|sup|i|b|italic|jats:italic|jats:sup|jats:sub)>/gi,'').replace(/<[^>]{1,100}>/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
+function doi(s){let d=String(s||'').toLowerCase().trim().replace(/^https?:\/\/(dx\.)?doi.org\//,'');return /^10\.\d{4,9}\/[^\s]+$/.test(d)?d:''}
+const doiURL=d=>'https://doi.org/'+enc(d).replace(/%2F/g,'/'),pubURL=i=>'https://pubmed.ncbi.nlm.nih.gov/'+enc(i)+'/',bioURL=d=>'https://api.biorxiv.org/details/biorxiv/'+enc(d).replace(/%2F/g,'/');
+const uniq=a=>[...new Set(a.filter(Boolean))];
+const dict={
+ idp:['intrinsically disordered proteins','intrinsically disordered protein','intrinsically disordered regions','intrinsically disordered region','intrinsically disordered','disordered proteins','disordered protein','low complexity domain','IDP','IDPs','IDR','IDRs'],
+ llps:['liquid liquid phase separation','liquid liquid phase separated','phase separation','phase separating','phase separated','LLPS','coacervation','coacervates','condensates','condensation','phase behavior','condensate'],
+ salt:['salt','salts','ionic strength','sodium chloride','NaCl','salinity'],
+ rna:['RNA','ribonucleic acid'],dna:['DNA','deoxyribonucleic acid'],fus:['FUS','fused in sarcoma'],
+ reentrant:['reentrant','reentrance','re entrant','nonmonotonic','non monotonic'],
+ mechanism:['mechanisms','mechanism','mechanistic'],electrostatic:['electrostatics','electrostatic'],
+ 'machine learning':['machine learning','ML'], 'deep learning':['deep learning'], 'climate change':['climate change','global warming'],
+ 'blood pressure':['blood pressure'], 'alzheimer':['alzheimer s disease','alzheimer disease','alzheimer s','alzheimer'],
+ 'type 2 diabetes':['type 2 diabetes','type ii diabetes','T2DM'], 'covid 19':['covid 19','covid19'],
+ 'alpha synuclein':['alpha synuclein','α-synuclein','αSyn']
+};
+const aliases=Object.entries(dict).flatMap(([t,items])=>items.map(i=>[norm(i),t])).sort((a,b)=>b[0].length-a[0].length);
+const stops=new Set('a an and the or by as do can does has have is these which this see where would comparison on between compare compared to of with through for from effect effects affect affecting affects influence influences influenced impact impacts when whom what why who study studies papers paper review research new best current outcomes evidence mechanism underlying is it that use using used whether increase increasing decreases decrease change changes differences changing different contributes into how about over during recently recent important are will its in about higher lower under at there were was did any could their give show me find significant results each most relevant both relation relationship role tell some known more directly modulate modulates associated regulate regulates depend dependent dependence varying concentration concentrations cause causes level levels improve improves lead leads alter alters guide provide high low strong key mediated specific promotes promote suppress inhibits enhance affect loss particular measured determines scientific published based first look looking data explain'.split(' '));
+stops.delete('mechanism');
+function stem(t){return t.length>4&&!/(ss|is|us|ics|ies)$/.test(t)?t.replace(/s$/,''):t}
+function tokenize(s,filter=true){
+ let v=' '+norm(s)+' ';
+ for(const [a,b] of aliases)if(v.includes(' '+a+' '))v=v.replaceAll(' '+a+' ',' '+b.replaceAll(' ','_')+' ');
+ return uniq(v.trim().split(/\s+/).filter(t=>t&&(!filter||!stops.has(t))).map(t=>stem(t.replaceAll('_',' '))))
+}
+function queryOf(k,q){
+ let topic=tokenize(k),ask=tokenize(q).filter(t=>!topic.includes(t));
+ if(!topic.length)topic=tokenize(k,false);
+ return {k,q,topic,ask,all:uniq([...topic,...ask])}
+}
+function choices(t){return Object.hasOwn(dict,t)?dict[t]:[t]}
+function coverage(terms,bag){return terms.length?terms.filter(t=>bag.has(t)).length/terms.length:0}
+const sets={Balanced:[10,18,9,12,6,5,40],Question:[6,22,4,16,7,5,40],Title:[12,16,30,10,6,6,20],Lexical:[15,30,15,20,10,10,0]};
+const dims=['Topic coverage','Question coverage','Title coverage','One-sentence coverage','Finding cue','Repeated question terms','Semantic similarity'];
+const cue=/\b(found|findings?|we (show|find|report|observe|demonstrate|reveal|identify|predict|uncover|establish)|observed|conclude[ds]?|results? (show|indicate|suggest|reveal)|showed|associated with|lowered|reduced|improved|increased|decreased|predicted|suggests?|demonstrated|significant(?:ly)?|leads? to|promot(?:es|ed)|suppress(?:es|ed)|inhibit(?:s|ed)|enhanc(?:es|ed)|reveals?|compared with|correlated|no difference|weaken(?:s|ed)|greater than|higher than|lower than|driven by|linked to|exhibit(?:ed|s)|depend(?:ed|s) on)\b/i;
+function sentences(s){
+ return (s||'').replace(/^(?:abstract|summary)\b\s*[:.]?\s*/i,'').split(/(?<=[.!?])\s+(?=[A-Z0-9Α-Ω“"(])/u).reduce((a,z)=>{if(a.length&&/(?:et al|fig|e\.g|i\.e|vs|dr)\.$/i.test(a.at(-1)))a[a.length-1]+=' '+z;else a.push(z);return a},[]).filter(z=>z.length>23)
+}
+function assess(r,x){
+ const title=new Set(tokenize(r.title,false)),doc=new Set([...title,...tokenize(r.abs,false)]);
+ const tc=coverage(x.topic,doc),qc=coverage(x.ask.length?x.ask:x.topic,doc),hc=coverage(x.all,title);
+ const lines=sentences(r.abs).map((text,i,a)=>{
+ const terms=new Set(tokenize(text,false)),hits=x.all.filter(t=>terms.has(t));
+ const frac=hits.length/x.all.length,background=/\b(previous|earlier|recent) (work|reports?|studies|experiments)|previously (shown|reported)|it is (well )?known|prior research|has been shown|is known to/i.test(text),claim=!background&&cue.test(text)&&!/\?$/.test(text),direct=claim&&(x.ask.length>1?x.ask.every(t=>terms.has(t)):x.topic.some(t=>terms.has(t))&&x.ask.every(t=>terms.has(t)));
+ return {text,i,frac,hits,claim,direct,priority:frac*3+coverage(x.ask,terms)*2-Number(background)*5+Number(claim)*1.5+Number(direct)*1.5+(i+1)/a.length*.6-(text.length>600?1:0)}
+ });
+ const joint=Math.max(0,...lines.map(z=>z.frac)),direct=lines.some(z=>z.direct);
+ const best=lines.slice().sort((a,b)=>b.priority-a.priority||a.i-b.i)[0];
+ const detail=lines.filter(l=>l.i!==best?.i&&l.text.length<430&&l.i>0&&l.hits.length&&/(?:\b(?:whereas|while|in contrast|but|however|increase[sd]?|decrease[sd]?|higher|lower|high|low|intermediate|suppress\w*|revers\w*|enhance\w*|reduc\w*|strengthen\w*|dissolv\w*|unlike|weaker|greater|differ\w*|promot\w*|induc\w*|than|compared|dependent on|significant\w*)\b|\d+%)/i.test(l.text)&&!/(previous|recent) (work|studies|experiments)/i.test(l.text)).sort((a,b)=>b.priority-a.priority||a.i-b.i)[0];
+ let reason=tc<.5?'Less than half the topic terms':qc<1/3?'Under one third of the question terms':!best?'No usable abstract sentence':!r.doi?'No DOI for cross-check':'';
+ if(!reason&&r.linked&&r.kind==='Preprint')reason='Linked journal version exists';
+ const focus=x.ask.length?x.ask:x.topic;const repeated=focus.filter(t=>lines.filter(z=>z.hits.includes(t)).length>1);const explanation=[tc,qc,hc,joint,Number(direct),repeated.length/focus.length,0],words=tokenize(r.title+' '+r.abs).filter(t=>t.length>2&&!x.all.includes(t));
+ Object.assign(r,{detail,reason,repeated,values:explanation,best,words,lines,matched:x.all.filter(t=>doc.has(t)),missing:x.all.filter(t=>!doc.has(t)),titleHit:x.all.filter(t=>title.has(t)),joint:lines.find(z=>z.frac===joint),signal:lines.find(z=>z.direct)});
+ rate(r,'Balanced');return r
+}
+function rate(r,preset){
+ let weights=sets[r.offline?'Lexical':preset];
+ r.points=r.values.map((v,i)=>v*weights[i]);r.score=r.points.reduce((a,b)=>a+b,0);
+ return r
+}
+function order(a,b){return b.score-a.score||b.values[1]-a.values[1]||b.values[3]-a.values[3]||a.doi.localeCompare(b.doi)||a.id.localeCompare(b.id)}
+function kinds(r){
+ const s=r.abs;
+ if(/\b(theorem|lemma|conjecture|we prove|we disprove|upper bound|lower bound)\b/i.test(s))return ['Theoretical argument','Check the assumptions, parameter ranges and exceptions before applying the claim. Read the proof to assess validity.'];
+ if(r.kind==='Review')return ['Review','Use the synthesis to find primary studies. Check how the authors selected them.'];
+ if(/\b(meta-analysis|systematic review|scoping review)\b/i.test(s))return ['Review language','Check the inclusion criteria and whether the studies measured comparable outcomes.'];
+ if(/\b(simulations?|computational model|in silico|molecular dynamics|mathematical model)\b/i.test(s)){
+ if(/\b(experimental measurements?|smFRET|energy transfer|NMR spectroscopy|light scattering|fluorescence microscopy|we measured|we experimentally|we tested|in vitro experiments|combined experiments|we performed experiments)\b/i.test(s))return ['Model + experiment cues','Check which predictions were tested directly and which rely on the model assumptions.'];
+ return ['Modeling cues','Look for independent measurements before treating a modeled result as an observation.']}
+ if(/\b(randomi[sz]ed|placebo.controlled)\b/i.test(s))return ['Trial language','Check the prespecified outcome, effect size and uncertainty against the control arm.'];
+ if(/\b(cohort|cross.sectional|observational|retrospective)\b/i.test(s))return ['Observational cues','Check confounding and selection effects before making a causal interpretation.'];
+ if(/\b(mice|mouse model|rats|murine)\b/i.test(s))return ['Animal study cues','Check the species and endpoint before extending the finding to humans.'];
+ if(/\b(light scattering|smFRET|energy transfer|NMR spectroscopy|fluorescence microscopy)\b/i.test(s))return ['Measurement cues','Compare the measured signal with the outcome in the question. A change in a proxy can have more than one explanation.'];
+ if(/\b(in vitro|purified|cell.free)\b/i.test(s))return ['In vitro cues','Check whether the same relationship was observed in cells under comparable conditions.'];
+ if(/\b(datasets?|benchmark|accuracy|test set)\b/i.test(s))return ['Benchmark cues','Check the test set, comparison method and performance on independent data.'];
+ return ['Abstract evidence','Check the comparison group, scope and measurement behind this finding in the full text.']
+}
+function explain(r,x){
+ let [method,limit]=kinds(r),z=r.best;if(r.detail&&z&&r.detail.hits.length>z.hits.length&&!z.direct)z=r.detail;
+ let caveat=r.lines.find(s=>s.i!==z?.i&&/\b(limitations?|remains? (unclear|unknown|uncertain)|cannot rule out|did not|could not|no significant|inconclusive|may not|further (research|studies)|not significant)\b/i.test(s.text));
+ let outcome=z?.text||'';if(z?.i>0&&/^(thus,? it |this (finding|observation|behavior|result)|these (results|observations|findings)|it |they |this is )/i.test(outcome)&&r.lines[z.i-1].text.length<280)outcome=r.lines[z.i-1].text+' '+outcome;
+ const why=r.bridge?'The semantic model found a related passage, but the literal term check failed. Confirm that both studies mean the same thing.':r.signal?'A finding sentence connects '+r.signal.hits.join(' + ')+'.':r.joint?.frac===1?'All search concepts occur together, but the sentence may describe background or methods.':'The strongest sentence covers '+(r.joint?.hits.join(' + ')||'no exact terms')+'. The connection to the rest of the question is indirect.';
+ const boundary=r.missing.length?'Unmatched search concepts after grouping synonyms · '+r.missing.join(', ')+'. ':'';
+ const contrast=z===r.detail?r.best:r.detail;const extra=contrast&&!outcome.includes(contrast.text)?contrast.text:'';
+ const abstractTerms=r.lines.filter(l=>x.ask.length&&x.ask.every(t=>l.hits.includes(t))).length;
+ const note=x.ask.length?' '+abstractTerms+' of '+r.lines.length+' abstract sentences mention all additional question terms.':'';
+ return {method,limit:boundary+limit,why:why+note,outcome,extra,caveat:caveat?.text!==extra?caveat?.text:''}
+}
+function graph(rows){
+ const by=new Map(rows.filter(r=>r.doi).map(r=>[r.doi,r])),df=new Map();
+ for(const r of rows){r.from=[];r.to=[];for(const w of r.words)df.set(w,1+(df.get(w)||0))}
+ for(const r of rows){
+ for(const d of r.refs||[]){const v=by.get(d);if(v&&v!==r){r.to.push(v);v.from.push(r)}}
+ r.vec=new Map(r.words.filter(w=>df.get(w)>1&&df.get(w)<rows.length*.65).map(w=>[w,Math.log((rows.length+1)/df.get(w))*(norm(r.title).includes(w)?2:1)]));
+ r.mag=Math.sqrt([...r.vec.values()].reduce((a,n)=>a+n*n,0))
+ }
+}
+function neighbors(r,rows){
+ return rows.filter(v=>v!==r&&v.mag&&r.mag).map(v=>{
+ const common=[...r.vec.keys()].filter(t=>v.vec.has(t)).map(t=>[t,r.vec.get(t)*v.vec.get(t)]).sort((a,b)=>b[1]-a[1]);
+ const lex=common.reduce((a,b)=>a+b[1],0)/(v.mag*r.mag),sem=v.embedding&&r.embedding?cos(v.embedding,r.embedding):lex;
+ return {v,sim:.25*lex+.75*sem,keys:common.slice(0,3).map(a=>a[0])}
+ }).filter(a=>a.sim>.2).sort((a,b)=>b.sim-a.sim).slice(0,5)
+}
+
+const doiOf=doi;
+function epRecord(x){
+ let t=x.pubTypeList?.pubType?.join(' ')||'',pp=x.source==='PPR'||/preprint/i.test(t),notes=x.commentCorrectionList?.commentCorrection||[];
+ if(/retracted publication|retraction of publication|published erratum|editorial|comment$|news$|letter$|expression of concern/i.test(t)||notes.some(n=>/retraction in|expression of concern in/i.test(n.type)))return null;
+ let related=notes.find(n=>n.type==='Preprint of'||n.type==='Update in'),alt=notes.find(n=>n.type==='Preprint in'||n.type==='Update of');
+ if(!pp&&!/journal article|review|research-article/i.test(t))return null;
+ return {id:String(x.id),title:strip(x.title),author:x.authorList?.author?.[0]?.lastName||x.authorString?.split(',')[0],year:Number(x.pubYear),date:x.firstPublicationDate,doi:doiOf(x.doi),kind:pp?'Preprint':/review/i.test(t)?'Review':'Journal',venue:x.journalInfo?.journal?.isoabbreviation||x.bookOrReportDetails?.publisher||x.source,cites:x.citedByCount,pmc:x.pmcid,abs:strip(x.abstractText),engine:'Europe PMC',relatedID:related?.id,altID:alt?.id,pre:doiOf(alt?.reference?.match(/10\.\d+\/\S+/)?.[0]?.replace(/\.$/,''))};
+}
+function oaRecord(x){
+ if(x.is_retracted||x.is_paratext||!['article','preprint','review','proceedings-article'].includes(x.type))return null;
+ const words=[];for(const [word,idx] of Object.entries(x.abstract_inverted_index||{}))for(const i of idx)if(i<4000)words[i]=word;
+ const src=x.primary_location?.source,venue=src?.display_name||x.type,doi=doiOf(x.doi);
+ const pp=x.type==='preprint'||/arxiv|biorxiv|chemrxiv|medrxiv|research square/i.test(venue+doi)||/^10\.(1101|64898|26434)\//.test(doi);
+ return {id:x.id.split('/').pop(),doi,title:strip(x.title),author:x.authorships?.[0]?.author?.display_name,pmc:x.ids?.pmcid?.match(/PMC\d+/)?.[0],pdf:x.best_oa_location?.pdf_url||x.open_access?.oa_url,year:x.publication_year,date:x.publication_date,venue,kind:pp?'Preprint':x.type==='review'?'Review':src?.type==='conference'||x.type==='proceedings-article'?'Proceedings':'Journal',cites:x.cited_by_count,abs:strip(words.join(' ')),engine:'OpenAlex'}
+}
+function crRecord(x){
+ if(!/chemrxiv/i.test(x.DOI)||x.type!=='posted-content')return null;
+ const date=x.posted?.['date-parts']?.[0]||x.published?.['date-parts']?.[0]||[];
+ return {id:x.DOI,doi:doiOf(x.DOI),title:strip(x.title?.[0]),author:x.author?.[0]?.family,year:date[0],date:date.map(n=>String(n).padStart(2,'0')).join('-'),venue:'ChemRxiv',kind:'Preprint',cites:x['is-referenced-by-count'],abs:strip(x.abstract),engine:'Crossref',related:doiOf(x.relation?.['is-preprint-of']?.[0]?.id)}
+}
+
+function searches(x){
+ const concept=t=>'('+choices(t).map(s=>'TITLE_ABS:"'+s+'"').join(' OR ')+')';
+ const base=x.topic.slice(0,6).map(concept).join(' AND '),questions=x.ask.slice(0,5).map(concept);
+ const focused=[base,...questions].join(' AND '),broad=questions.length?base+' AND ('+questions.join(' OR ')+')':base;
+ const query=x.all.slice(0,12).map(t=>choices(t)[0]).join(' ');
+ const ep=(name,q,sort,n)=>({name,url:'https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+new URLSearchParams({format:'json',query:q,resultType:'core',pageSize:n,...(sort?{sort}:{})}),parse:d=>[d.resultList.result,epRecord,d.hitCount]});
+ const oa=(name,filter)=>({name,url:'https://api.openalex.org/works?'+new URLSearchParams({search:query,per_page:filter?15:65,select:OAfields,...(filter?{filter}:{})}),parse:d=>[d.results,oaRecord,d.meta.count]});
+ const named=anchors(x).filter(t=>/[a-z]/.test(t)).slice(0,4);
+ const extra=named.length?[ep('Named terms',named.map(concept).join(' AND ')+(questions.length&&x.ask.some(t=>!named.includes(t))?' AND ('+x.ask.filter(t=>!named.includes(t)).slice(0,7).map(concept).join(' OR ')+')':'')+' AND SRC:MED','',50)]:[];
+ return [...extra,oaWide(x),oaWide(x,true),ep('PubMed · all concepts',focused+' AND SRC:MED','',75),ep('PubMed · recent',broad+' AND SRC:MED','FIRST_PDATE_D desc',55),ep('PubMed · cited',broad+' AND SRC:MED','CITED desc',55),ep('Preprint indexes',broad+' AND SRC:PPR','FIRST_PDATE_D desc',35),ep('Reviews',broad+' AND PUB_TYPE:review AND SRC:MED','',25),ep('Historical terms',base+' AND SRC:MED AND FIRST_PDATE:[1900-01-01 TO 1999-12-31]','CITED desc',20),oa('OpenAlex · all disciplines',''),oa('OpenAlex · NeurIPS','primary_location.source.id:S4363606243'),{name:'ChemRxiv · Crossref',url:'https://api.crossref.org/works?'+new URLSearchParams({filter:'prefix:10.26434','query.bibliographic':query,rows:25}),parse:d=>[d.message.items,crRecord,d.message['total-results']]}]
+}
+const key=r=>r.doi||r.id;
+function merge(rows,removed){
+ const out=[],map=new Map(),titles=new Map(),flat=d=>d?.replace(/\/v\d+$/,'');
+ for(const r of rows.sort((a,b)=>Number(a.kind==='Preprint')-Number(b.kind==='Preprint')||Number(b.engine==='Europe PMC')-Number(a.engine==='Europe PMC'))){
+ const t=packed(r.title)+'|'+packed(r.author.split(' ').at(-1));
+ let h=(r.doi&&map.get(flat(r.doi)))||map.get(r.id)||map.get(r.relatedID)||map.get(r.related)||titles.get(t);
+ if(h&&h.doi&&r.doi&&flat(h.doi)!==flat(r.doi)&&h.kind!=='Preprint'&&r.kind!=='Preprint'&&!r.relatedID)h=null;
+ if(h){
+ if(r.kind==='Preprint'&&h.kind!=='Preprint')h.pre=r.doi||h.pre;
+ if(!h.doi)h.doi=r.doi;if(!h.pmc&&h.kind===r.kind)h.pmc=r.pmc;if(!h.pdf&&h.kind===r.kind)h.pdf=r.pdf;
+ if(!h.abs&&h.kind===r.kind){h.abs=r.abs;h.textSource=r.engine}
+ h.sources=uniq([...h.sources,r.engine]);h.collections=uniq([...h.collections,r.collection]);
+ removed.push({title:r.title,doi:r.doi,reason:'Merged with '+key(h),collection:r.collection});continue
+ }
+ r.sources=[r.engine];r.collections=[r.collection];r.linked=r.related||r.relatedID||'';out.push(r);
+ if(r.doi)map.set(flat(r.doi),r);map.set(r.id,r);
+ if(r.altID)map.set(r.altID,r);if(r.pre)map.set(flat(r.pre),r);
+ titles.set(t,r)
+ }
+ return out
+}
+function matchMeta(r,z){
+ if(!z)return 'No matching registry record returned';
+ if(doi(z.DOI)!==r.doi)return 'DOI mismatch';
+ const name=strip(z.title?.[0]);
+ if(!name||packed(name)!==packed(r.title))return 'Title mismatch or missing registry title';
+ const a=z.author?.[0]?.family||z.author?.[0]?.name;
+ if(!a||!packed(r.author).endsWith(packed(a)))return 'First author missing or inconsistent';
+ const years=['published-print','published-online','published','issued','posted'].map(t=>z[t]?.['date-parts']?.[0]?.[0]).filter(Boolean);
+ if(!years.includes(r.year))return 'Publication year differs from registry dates';
+ if(z['update-to']?.length||/correction to|withdrawn|retracted|retraction of/i.test(name))return 'Update or withdrawal notice';
+ if(r.kind==='Preprint'?z.type!=='posted-content':!['journal-article','proceedings-article'].includes(z.type))return 'Document type differs or is unsupported';
+ if(z.type==='proceedings-article')r.kind='Proceedings';
+ const rel=z.relation||{};
+ r.pre=r.pre||doi(rel['has-preprint']?.[0]?.id);
+ if(r.kind==='Preprint'&&rel['is-preprint-of']?.length){r.linked=doi(rel['is-preprint-of'][0].id);return 'Linked journal version exists'}
+ r.refs=uniq((z.reference||[]).map(v=>doi(v.DOI)));
+ r.registry='Crossref';r.regType=z.type;
+ return ''
+}
+async function run(x,signal,progress){
+ const log=[],removed=[],suspect=new Set(),requests=searches(x);let count=0;
+ function alive(){if(signal.aborted)throw new DOMException('Cancelled','AbortError')}
+ async function get(url,ms=18000){
+ alive();const resp=await fetch(url,{signal:AbortSignal.any([signal,AbortSignal.timeout(ms)]),credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!resp.ok)throw Error('HTTP '+resp.status);return resp.json()
+ }
+ let done=0;
+ const collected=await Promise.all(requests.map(async j=>{
+ const s={name:j.name,url:j.url,n:0};log.push(s);
+ try{
+ const [rows,parse,total]=j.parse(await get(j.url));count+=rows.length;s.n=rows.length;s.total=total;
+ const out=[];
+ for(const o of rows){
+ const d=doi(o.doi||o.DOI);
+ if(o.is_retracted||/retracted publication|retraction in|expression of concern/i.test(JSON.stringify([o.pubTypeList,o.commentCorrectionList])))suspect.add(d);
+ let r;try{r=parse(o)}catch{}
+ if(r)r.title=r.title.replace(/\ue5f8/g,' — ');if(!r||!r.year||!r.author||!r.title||/^(withdrawn|retracted|correction|erratum|retraction)\b/i.test(r.title)){removed.push({title:strip(o.title?.[0]&&Array.isArray(o.title)?o.title[0]:o.title)||'Untitled',doi:d,reason:'Unsupported type, flagged record or missing metadata',collection:j.name});continue}
+ out.push({...r,collection:j.name})
+ }
+ return out
+ }catch(e){s.error=e.message;return []}
+ finally{progress('Searching indexes',++done,requests.length)}
+ }));
+ alive();
+ if(!log.some(s=>!s.error))throw Error('None of the public indexes responded. Check connectivity and try again.');
+ const candidates=merge(collected.flat(),removed);
+ for(const r of candidates){assess(r,x);if(r.doi&&suspect.has(r.doi))r.reason='Withdrawal or concern flag in source metadata'}
+ try{await semantics(candidates,x,signal,progress)}catch(e){alive();x.error=String(e);for(const r of candidates){r.offline=true;rate(r,'Lexical')}}
+ const screen=candidates.filter(r=>!r.reason).sort(order);
+ let last=0;const tasks=[];const ar=screen.filter(r=>r.doi.startsWith('10.48550/arxiv.'));
+ for(let i=0;i<ar.length;i+=18)tasks.push(()=>verifyArxiv(ar.slice(i,i+18),get));
+ for(const r of screen.filter(r=>r.engine==='Crossref')){
+ tasks.push(async()=>{
+ try{let z=await get('https://api.openalex.org/works/https://doi.org/'+enc(r.doi).replace(/%2F/g,'/')+'?select=title,doi,is_retracted,type,publication_year,authorships',7000);
+ if(z.is_retracted||doi(z.doi)!==r.doi||packed(z.title)!==packed(r.title)||z.publication_year!==r.year||!packed(z.authorships?.[0]?.author?.display_name).endsWith(packed(r.author))||z.type!=='preprint')r.failure='OpenAlex mismatch or missing fields';
+ else r.registry='OpenAlex';
+ }catch{r.failure='Secondary index unavailable'}
+ })
+ }
+ const rest=screen.filter(r=>r.engine!=='Crossref'&&!ar.includes(r));
+ const fields='DOI,type,title,author,published,published-print,published-online,issued,relation,reference,update-to';
+ for(let i=0;i<rest.length;i+=32){
+ let chunk=rest.slice(i,i+32);
+ tasks.push(async()=>{
+ const delay=last+1100-Date.now();if(delay>0)await new Promise(done=>setTimeout(done,delay));last=Date.now();const url='https://api.crossref.org/works?'+new URLSearchParams({filter:chunk.map(r=>'doi:'+r.doi).join(','),rows:chunk.length,select:fields});
+ try{
+ const d=await get(url,19000),index=new Map(d.message.items.map(o=>[doi(o.DOI),o]));
+ for(const r of chunk)r.failure=matchMeta(r,index.get(r.doi))
+ }catch(e){for(const r of chunk)r.failure='Registry request failed · '+e.message}
+ })
+ }
+ async function workers(tasks,n,label){
+ let i=0,finished=0;progress(label,0,tasks.length);
+ await Promise.all(Array.from({length:Math.min(n,tasks.length)},async()=>{while(i<tasks.length){alive();await tasks[i++]();alive();progress(label,++finished,tasks.length)}}))
+ }
+ await workers(tasks,1,'Cross-checking metadata');
+ const bio=screen.filter(r=>r.kind==='Preprint'&&/biorxiv/i.test(r.venue)&&!r.linked&&r.registry);
+ await workers(bio.map(r=>async()=>{
+ try{const res=await get(bioURL(r.doi),12500),v=res.collection?.at(-1);
+ if(!v||doi(v.doi)!==r.doi||packed(v.title)!==packed(r.title)){r.failure='bioRxiv version or title could not be matched';return}
+ r.posted=true;
+ if(doi(v.published)){r.linked=doi(v.published);r.failure='bioRxiv points to published version'}
+ }catch{r.failure='bioRxiv check unavailable'}
+ }),3,'Checking bioRxiv versions');
+ for(const r of screen)if(!r.registry&&!r.failure)r.failure='No independent DOI check';
+ const published=new Map(screen.filter(r=>r.kind!=='Preprint'&&!r.failure&&r.pre).map(r=>[r.pre,r]));
+ for(const r of screen)if(published.has(r.doi)){r.linked=published.get(r.doi).doi;r.failure='Journal version in results'}
+ const verified=screen.filter(r=>!r.failure);
+ verified.forEach(r=>r.focus=closeMatch(r,x));graph(verified);
+ removed.sort((a,b)=>a.title.localeCompare(b.title));
+ return {x,count,log,candidates,screen,verified,removed,time:new Date().toISOString()}
+}
+
+
+
+async function unpack(name){
+ const response=await fetch('./assets/'+name+'.bin');
+ if(!response.ok)throw Error('Missing local asset '+name);
+ const bytes=new Uint8Array(await response.arrayBuffer());
+ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+}
+let worker,loading,serial=0;
+const queue=new Map(),cos=(a,b)=>{let v=0;for(let i=0;i<a.length;i++)v+=a[i]*b[i];return v};
+function send(msg,notify){
+ return new Promise((resolve,reject)=>{
+ const id=++serial;queue.set(id,{resolve,reject,notify});
+ worker.postMessage({id,...msg})
+ })
+}
+function loadAI(){
+ if(!loading)loading=(async()=>{
+ const init={};await Promise.all(['vocab','model','js','wasm'].map(async k=>init[k]=await unpack(k)));
+ worker=new Worker(URL.createObjectURL(new Blob(["\nlet session,vocab,buffer=[];\nfunction tokens(s,limit){\n const chunks=s.toLowerCase().normalize('NFD').replace(/\\p{M}/gu,'').match(/[\\p{L}\\p{N}]+|[^\\p{L}\\p{N}\\s]/gu)||[],ids=[101];\n for(const word of chunks){\n let start=0,sub=[];\n if(word.length>100){ids.push(100);continue}\n while(start<word.length){\n let end=word.length,found;\n while(end>start){found=vocab.get((start?'##':'')+word.slice(start,end));if(found!==undefined)break;end--}\n if(found===undefined){sub=[100];break}\n sub.push(found);start=end\n }\n ids.push(...sub);if(ids.length>=limit-1)break\n }\n return ids.slice(0,limit-1).concat([102])\n}\nasync function batch(items,limit){\n const tok=items.map(s=>tokens(s,limit)),n=tok.length,w=Math.max(...tok.map(s=>s.length)),size=n*w;\n const ids=new BigInt64Array(size),mask=new BigInt64Array(size),zero=new BigInt64Array(size);\n tok.forEach((a,i)=>a.forEach((v,j)=>{ids[i*w+j]=BigInt(v);mask[i*w+j]=1n}));\n const tensor=v=>new ort.Tensor('int64',v,[n,w]);\n const data=await session.run({input_ids:tensor(ids),attention_mask:tensor(mask),token_type_ids:tensor(zero)});\n const f=Object.values(data)[0],dim=f.dims.at(-1),sets=[];\n for(let i=0;i<n;i++){\n const vector=new Float32Array(dim);\n for(let j=0;j<tok[i].length;j++){let o=(i*w+j)*dim;for(let h=0;h<dim;h++)vector[h]+=f.data[o+h]}\n const z=Math.hypot(...vector)||1;\n for(let h=0;h<dim;h++)vector[h]/=z;\n sets.push(vector)\n }\n return sets\n}\nonmessage=e=>{buffer.push(e.data);if(buffer.length===1)work()};\nasync function work(){\n while(buffer.length){\n const {id,init,items,limit}=buffer[0];\n try{\n if(init){\n const url=(blob,type)=>URL.createObjectURL(new Blob([blob],{type}));\n importScripts(url(init.js,'text/javascript'));\n ort.env.wasm.numThreads=1;ort.env.wasm.simd=true;ort.env.wasm.proxy=false;\n ort.env.wasm.wasmPaths={'ort-wasm-simd.wasm':url(init.wasm,'application/wasm')};\n vocab=new Map(new TextDecoder().decode(init.vocab).split(/\\r?\\n/).map((v,i)=>[v,i]));\n session=await ort.InferenceSession.create(init.model,{executionProviders:['wasm'],graphOptimizationLevel:'all'});\n postMessage({id,ok:true});\n }else{\n if(!session)throw Error('No session');\n const all=[];\n for(let j=0;j<items.length;j+=8){all.push(...await batch(items.slice(j,j+8),limit));postMessage({id,step:all.length})}\n postMessage({id,ok:all},all.map(a=>a.buffer))\n }\n }catch(error){postMessage({id,error:String(error)})}\n buffer.shift()\n }\n}\n\n"],{type:'text/javascript'})));
+ worker.onerror=e=>{for(const job of queue.values())job.reject(Error(e.message));queue.clear()};
+ worker.onmessage=e=>{
+ const {id,ok,error,step}=e.data,job=queue.get(id);if(!job)return;
+ if(step){job.notify?.(step);return}
+ if(error)job.reject(Error(error));else job.resolve(ok);queue.delete(id)
+ };
+ return send({init})
+ })();
+ return loading
+}
+async function embed(items,limit=96,notify){
+ await loadAI();return send({items,limit},notify)
+}
+
+
+async function semantics(candidates,x,signal,progress){
+ const eligible=candidates.filter(r=>r.abs&&r.title&&r.doi&&r.best);
+ const clean=s=>s.replace(/<.*?>/g,' ').replace(/\s+/g,' ').trim();
+ const phrase=x.topic.map(t=>choices(t)[0]).join(' ')+'. '+x.q;
+ const rows=eligible.map(r=>clean(r.title)+' '+clean(r.best.text));
+ const [query,...vecs]=await embed([phrase,...rows],88,done=>progress('Reading titles and abstract passages',done,rows.length+1));
+ if(signal.aborted)throw Error('Cancelled');
+ x.vector=query;
+ for(const r of candidates){r.values[6]=0;r.sim=0}
+ eligible.forEach((r,i)=>{
+ r.embedding=vecs[i];r.sim=cos(query,r.embedding);r.values[6]=Math.max(0,Math.min(1,r.sim));
+ if((r.reason.startsWith('Less than')||r.reason.startsWith('Under one'))&&r.sim>=.51&&r.kind!=='Preprint'&&!r.linked){r.reason='';r.bridge=true}
+ });
+ candidates.forEach(r=>rate(r,'Balanced'))
+}
+const pause=ms=>new Promise(res=>setTimeout(res,ms));
+const OAfields='id,title,doi,type,publication_date,publication_year,authorships,primary_location,is_retracted,is_paratext,abstract_inverted_index,cited_by_count,ids,best_oa_location,open_access';
+function oaWide(x,fresh=false){
+ const query=(fresh?x.topic:x.all).map(t=>choices(t)[0]).join(' ');
+ return {name:fresh?'OpenAlex · newest postings':'OpenAlex · wider topic',url:'https://api.openalex.org/works?'+new URLSearchParams({search:fresh?query:x.k,per_page:fresh?32:38,select:OAfields,...(fresh?{filter:'type:preprint',sort:'publication_date:desc'}:{})}),parse:d=>[d.results,oaRecord,d.meta.count]}
+}
+async function verifyArxiv(rows,get){
+ const ids=rows.map(r=>r.doi);
+ try{
+ const docs=[];let index=0;await Promise.all([0,1,2].map(async()=>{while(index<ids.length){
+ const d=ids[index++];try{const v=await get('https://api.datacite.org/dois/'+d,11000);if(v.data)docs.push(v.data)}catch{}
+ }}));const res={data:docs};
+ for(const r of rows){
+ const a=res.data.find(i=>doi(i.id)===r.doi)?.attributes;
+ const nm=a?.creators?.[0];
+ if(!a){r.failure='DataCite check unavailable';continue}if(packed(a.titles?.[0]?.title)!==packed(r.title)||!nm?.name||(!packed(r.author).endsWith(packed(nm.familyName||nm.name.split(',')[0]))&&!packed(nm.name).includes(packed(r.author)))||Number(a.publicationYear)!==r.year||a.state!=='findable'||!(/arxiv\.org\/abs\//i.test(a.url)))r.failure='DataCite identity or version unresolved';
+ else {r.registry='DataCite';r.kind='Preprint';r.regType='arXiv deposit'}
+ }
+ }catch{rows.forEach(r=>r.failure='DataCite check unavailable')}
+}
+async function bytesFrom(url,ms=30000,max=12582912){
+ const res=await fetch(url,{signal:AbortSignal.timeout(ms),credentials:'omit',referrerPolicy:'no-referrer'});
+ if(!res.ok||Number(res.headers.get('content-length'))>max)throw Error('Document unavailable or too large');
+ const reader=res.body.getReader(),blocks=[];let size=0;
+ while(true){let {done,value}=await reader.read();if(done)break;size+=value.length;if(size>max){await reader.cancel();throw Error('Size limit')}blocks.push(value)}
+ const array=new Uint8Array(size);let i=0;for(const a of blocks){array.set(a,i);i+=a.length}return array
+}
+function xmlDoc(r,raw){
+ if(/<!ENTITY/i.test(raw))throw Error('Unsupported XML');
+ const xml=new DOMParser().parseFromString(raw,'application/xml');
+ if(xml.querySelector('parsererror'))throw Error('Invalid article XML');
+ const d=doi(xml.querySelector('article > front article-meta > article-id[pub-id-type="doi"]')?.textContent);
+ const title=xml.querySelector('article > front article-title')?.textContent;
+ if(d!==r.doi||!title||titleScore(title,r.title)<.8)throw Error('XML identity mismatch');
+ const chunks=[];
+ for(const p of xml.querySelectorAll('article > body p')){
+ if(p.closest('table,fig,ref-list,caption,boxed-text,fn,disp-formula'))continue;
+ const parent=p.closest('sec'),h=[parent?.parentElement?.closest('sec')?.querySelector(':scope > title')?.textContent,parent?.querySelector(':scope > title')?.textContent].filter(Boolean).join(' · ')||'Body';
+ if(/funding|acknowledg|conflict of interest|contribution|data availability/i.test(h))continue;
+ const text=p.textContent.replace(/\s+/g,' ').trim();if(text.length<60)continue;
+ chunks.push({text,h:h.trim().slice(0,125),anchor:parent?.getAttribute('id')||''})
+ }
+ return chunks
+}
+function titleScore(a,b){
+ const one=new Set(tokenize(a,false)),two=tokenize(b,false);
+ return coverage(two,one)
+}
+let pdfModule;
+async function pdfEngine(){
+ if(!pdfModule){
+ const blob=async k=>URL.createObjectURL(new Blob([await unpack(k)],{type:'text/javascript'}));
+ const mod=await import(await blob('pdf'));
+ mod.GlobalWorkerOptions.workerSrc=await blob('pdfWorker');pdfModule=mod
+ }
+ return pdfModule
+}
+async function pdfDoc(r,data){
+ if(new TextDecoder().decode(data.slice(0,5))!=='%PDF-')throw Error('Not a PDF');
+ const lib=await pdfEngine(),task=lib.getDocument({data,isEvalSupported:false,useWorkerFetch:false,disableFontFace:true,disableAutoFetch:true,stopAtErrors:true});
+ task.onPassword=()=>task.destroy();
+ const pdf=await task.promise,chunks=[];
+ try{
+ if(pdf.numPages>180)throw Error('PDF exceeds 180 pages');
+ let first='';
+ for(let i=1;i<=pdf.numPages;i++){
+ let page=await pdf.getPage(i),content=await page.getTextContent();
+ let text=content.items.map(z=>(z.str||'')+(z.hasEOL?'\n':' ')).join('').replace(/-\n/g,'').replace(/\s+/g,' ').trim();
+ if(i===1){
+ first=text.slice(0,3800);const label=packed(r.title);
+ const found=label.length>16&&packed(first).includes(label);
+ if(!found&&!(first.toLowerCase().includes(r.doi)&&titleScore(first,r.title)>=.83))throw Error('PDF first page does not match the paper');
+ if(!found&&r.title.length<15&&!first.toLowerCase().includes(r.doi))throw Error('Ambiguous PDF')
+ }
+ if(i>1&&/^\s*(?:\d+\s*)?(?:bibliography|references)\b/i.test(text))break;
+ const end=text.search(/(?:^|\s)(?:References|REFERENCES|Bibliography|BIBLIOGRAPHY)\s+(?=\[?\s*1[.\]\s]|[A-Z]\.\s|\[[A-Z])/);
+ if(end>=0&&i>1){text=text.slice(0,end);if(text.length>100)chunks.push({h:'Page '+i,page:i,text});break}
+ if(text.length>100)chunks.push({h:'Page '+i,page:i,text});page.cleanup()
+ }
+ }finally{await task.destroy()}
+ return chunks
+}
+function fullURL(r){
+ if(/^10\.48550\/arxiv\.[\w./-]+$/i.test(r.doi))return 'https://arxiv.org/pdf/'+r.doi.split('arxiv.')[1];
+ if(r.pdf&&/^https:\/\/[a-z0-9.-]+\//i.test(r.pdf)){
+ const host=new URL(r.pdf).hostname;
+ if(/(^|\.)(arxiv\.org|springer\.com|nature\.com|biorxiv\.org|mdpi\.com|plos\.org|frontiersin\.org|elifesciences\.org|oup\.com|wiley\.com|acs\.org|acm\.org|aps\.org|hal\.science|openreview\.net|jmlr\.org|neurips\.cc|royalsocietypublishing\.org|sciencedirect\.com|science\.org|bmj\.com|iop\.org|pnas\.org|cambridge\.org)$/i.test(host))return r.pdf
+ }
+ return ''
+}
+async function getBody(r,file){
+ if(file){
+ if(file.size>20000000)throw Error('File exceeds 20 MB');
+ return {chunks:await pdfDoc(r,new Uint8Array(await file.arrayBuffer())),source:'Attached PDF · confirm version',url:''}
+ }
+ if(r.pmc&&/^PMC\d+$/.test(r.pmc)){
+ try{
+ const raw=new TextDecoder().decode(await bytesFrom('https://www.ebi.ac.uk/europepmc/webservices/rest/'+r.pmc+'/fullTextXML',65000));
+ const chunks=xmlDoc(r,raw);
+ if(chunks.length>2)return {chunks,source:'Europe PMC',url:'https://pmc.ncbi.nlm.nih.gov/articles/'+r.pmc+'/'}
+ }catch(err){if(!fullURL(r))throw err}
+ }
+ const url=fullURL(r);if(!url)throw Error('No readable open text link');
+ return {chunks:await pdfDoc(r,await bytesFrom(url,23000)),source:url.includes('arxiv.org/')?'arXiv PDF · version may differ':'Open PDF · version may differ',url}
+}
+function candidatesInBody(chunks,x){
+ const out=[],seen=new Set();
+ for(let i=0;i<chunks.length;i++){
+ let {text,h,anchor,page}=chunks[i];
+ const result=/result|discussion|finding|conclu|theorem|proposition|observation|evaluation|analysis|experiment|proof/i.test(h);
+ const methods=/method|materials|procedure|preliminar/i.test(h),intro=/introduction|related work|background/i.test(h);
+ for(const s of sentences(text)){
+ if(s.length<50||s.length>620||seen.has(s)||/^(?:references|copyright|https?:|doi:|figure \d+|table \d+)/i.test(s)||!text.includes(s))continue;
+ seen.add(s);
+ const bag=new Set(tokenize(s,false)),exact=coverage(x.all,bag),risk=/caveat|limitation|may not|further studies|cannot|unclear|uncertain|not necessarily|remains to be|not establish|caution|only when|restricted to|assumes? that|limited to/i.test(s);
+ const finding=cue.test(s)||/\b(prove|establish|obtain|demonstrate|decrease|increase|inhibits?|show that|implies|exceed|faster|outperform|converge|bounded|under the assumption|at most|at least)\b/i.test(s);
+ if(page&&(/\[\s*\d+\s*\]|\b(?:volume|journal|doi|proceedings|definition|lemma)\b|(?:19|20)\d{2}\s*\)/i.test(s)||s.split(/\s+/).length<11))continue;
+ const prior=/previous|earlier study|has been reported|have shown|was reported|et al\b|according to|other studies|recent studies|literature suggests/i.test(s);
+ out.push({s,h,i,page,anchor,exact,risk,methods,intro,finding,prior,result,pre:exact+.24*finding+.19*result+.18*Number(/^results?/i.test(h))-.18*Number(/^(this|these|for example|such|it |they |however)|\b(may|could|might)\b/i.test(s))-.21*intro-.3*prior-.2*methods})
+ }
+ }
+ return out
+}
+async function readBody(r,x,file){
+ const doc=await getBody(r,file),all=candidatesInBody(doc.chunks,x);
+ if(all.length<3)throw Error('Insufficient readable body text');
+ const byPrior=all.slice().sort((a,b)=>b.pre-a.pre||a.i-b.i);
+ const pick=uniq([...byPrior.slice(0,19),...byPrior.filter(a=>a.risk).slice(0,5),...byPrior.filter(a=>a.methods).slice(0,3),...Array.from({length:10},(_,j)=>all[Math.floor(all.length*j/10)])]);
+ const vectors=await embed(pick.map(z=>z.s),120);
+ pick.forEach((z,i)=>{z.sim=cos(x.vector,vectors[i]);z.weight=.69*z.sim+.31*z.pre});
+ const ordered=pick.filter(z=>doc.chunks[z.i].text.includes(z.s)&&z.sim>=.22&&(z.exact>0||z.sim>=.44)).sort((a,b)=>b.weight-a.weight);
+ const main=ordered.find(z=>!z.intro&&!z.prior&&!z.methods&&!z.risk&&/^results?/i.test(z.h)&&z.sim>=.34&&z.exact>=.32&&!/^(this |these |for example|it |they |such )/i.test(z.s))||ordered.find(z=>(z.exact>=.32||z.sim>=.48)&&!z.intro&&!z.methods&&!z.prior&&!z.risk&&(z.result||z.finding));
+ const second=ordered.find(z=>(z.result||z.finding)&&z!==main&&!z.intro&&!z.methods&&!z.prior&&!z.risk&&z.i!==main?.i);
+ const boundary=ordered.find(z=>z!==main&&z.risk&&!z.intro&&!z.prior);
+ const methods=ordered.find(z=>z.methods&&!z.prior);
+ return {...doc,count:all.length,scanned:pick.length,main,second,boundary,methods}
+}
+async function inspectText(r,D,file){
+ if(!D?.x.vector||r.reading||r.full&&!file)return;
+ if(!file&&!r.pmc&&!fullURL(r)){r.bodyError='No accessible full text in these indexes.';return}
+ r.reading=true;refreshPanel(r,D);
+ try{r.full=await readBody(r,D.x,file);r.bodyError=''}
+ catch(e){r.bodyError=file?'Could not verify this PDF. '+e.message:'Open text unavailable or identity check failed.'}
+ finally{r.reading=false;refreshPanel(r,D)}
+}
+async function inspectTop(D,rows){
+ if(!D.x.vector)return;
+ let queue=rows.slice(0,10).filter(r=>!r.full&&!r.reading&&!r.bodyError);
+ await Promise.all([0,1,2].map(async()=>{while(queue.length&&db===D&&!controller)await inspectText(queue.shift(),D)}))
+}
+
+
+const link=(url,label)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>';
+const btn=(id,t)=>'<button class="link" data-action="'+id+'">'+esc(t)+'</button>';
+const mark=on=>'<svg width="18" height="21" viewBox="0 0 20 24" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.7"><path d="M4 3Q4 2 5 2H15Q16 2 16 3V21L10 16.5 4 21Z"/></svg>';
+let includeTies=false;let db=null,controller=null,tab='All',list=[],subset=[],active=null,section='Read',library=false;
+function stored(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return []}}
+let saved=stored('sg-library'),tracks=stored('sg-tracks');
+function persist(name,obj){try{localStorage.setItem(name,JSON.stringify(obj))}catch{$('status').textContent='Storage is unavailable. Bookmarks and tracking are temporary.'}}
+function bookmarks(){$('saved').textContent='Saved ('+saved.length+')'}
+function pop(h){$('body').innerHTML=h;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
+$('close').onclick=()=>$('modal').close();
+function close(){$('modal').close()}
+function external(k,q){let t=enc([k,...queryOf(k,q).ask.map(t=>choices(t)[0])].join(' '));
+ return '<div class="links">'+[['https://scholar.google.com/scholar?q=','Google Scholar'],['https://www.linkedin.com/search/results/content/?keywords=','LinkedIn'],['https://x.com/search?q=','X'],['https://www.semanticscholar.org/search?q=','Semantic Scholar'],['https://www.biorxiv.org/search/','bioRxiv'],['https://www.google.com/search?q=site%3Achemrxiv.org+','ChemRxiv via Google']].map(([url,n])=>link(url+t,n)).join('')+'</div>'}
+function about(){
+ const p=db&&!db.x.vector?'Lexical':$('profile').value;
+ pop('<div class="kicker">Relevance · '+esc(p)+'</div><h2>How papers earn points</h2><p>The ranking looks for overlap and similar meaning. A score of 100 indicates a match to these rules. It does not measure completeness, scientific quality or agreement with a hypothesis.</p>'+dims.map((n,i)=>'<div class="sourceRow"><b>'+sets[p][i]+' points · '+n+'</b><p>'+['Fraction of topic concepts in the title and abstract.','Fraction of additional question concepts in those fields.','Fraction of all concepts in the title.','Largest fraction found in one abstract sentence.','A sentence with finding language covers all additional question terms. When there is only one, it must mention a topic term too.','Fraction of question concepts repeated in two or more abstract sentences.','Similarity of the question and expanded topic to the title and an abstract sentence. A quantized MiniLM model embeds up to 88 tokens on each side. Cosine similarity is clipped to the range 0–1 and multiplied by the points available.'].map(esc)[i]+'</p></div>').join('')+'<h3>Screening and verification</h3><p>Each paper needs a DOI and abstract. At least half the topic concepts and one third of extra question concepts must match, or a non-preprint without a linked version needs model similarity of at least 0.51. The threshold is a prototype choice. The Close matches tab then requires all identified names or numerical labels, at least 75% question coverage and all topic terms. A semantically recovered paper with a required question term can pass for a single missing topic. The other tabs include related reading. Text-only sorting changes points within the same screened pool. Remaining ties use question coverage, sentence coverage and alphabetical DOI.</p><p>Crossref, OpenAlex or DataCite checks the DOI, title, first author, year and publication type or repository. bioRxiv records identified by venue get a posting check. Records may share upstream metadata. Matching cannot certify peer review, detect every duplicate or check scientific conclusions.</p><h3>Evidence selection</h3><p>The article pass is independent of ranking, so accessible papers get no ranking bonus. The reader scans machine-readable paragraphs, then uses embeddings on up to 37 passages chosen by terms, section cues and sampling across the document. It weighs similarity at 69% and the first-pass text score at 31%. Reported results, methods and possible limitations are labeled by sentence cues. No paraphrased answers or generated data points are presented as facts.</p><p>It can miss qualifications or attribute background to the current paper. Inspect the paragraph and publication before citing. Equations, charts, scans and tables need manual reading.</p>')
+}
+function privacy(){
+ pop('<h2>What leaves this browser?</h2><p>Search sends query terms to Europe PMC, OpenAlex and Crossref. DataCite, bioRxiv and these indexes may receive identifiers. Open manuscripts are requested from Europe PMC and supported publisher or repository domains. The optional recent-feed check sends query terms to public indexes.</p><p>PDF files you attach are processed on this device. This app does not upload them. Avoid confidential queries. Bookmarks, tracked searches and pilot feedback use browser storage. Feedback stays local unless you export and share it. They do not transfer to colleagues with the file.</p><h3>Coverage</h3><p>Up to 490 candidate rows from 11 or 12 capped requests are searched per run. Some channels emphasize biomedical records. Wider topic searches and preprints via OpenAlex provide cross-disciplinary coverage. The local model is optimized for English. A partial outage can reduce matches. The audit shows requests and excluded records.</p><p>For body analysis, the reader checks the DOI and title of open XML, or the first page of a text PDF for a matching title or DOI plus title overlap. PDF versions may differ. Size limits are 12 MiB for remote documents, 20 MB for local PDFs and 180 pages. Some providers block browser access even when you can read the article in a tab.</p><h3>Recent leads</h3><p>Feed checks are separate from the ranked list. A timer attempts a check every five minutes while enabled on this page. Sleeping devices and browser throttling can delay it. Only already exposed metadata can appear. Run the search again for a fresh verified shortlist.</p><h3>Explore separately</h3><p>Results from these external links are not ingested into the ranking.</p>'+external($('keyword').value,$('question').value))
+}
+$('about').onclick=about;$('privacy').onclick=$('compare').onclick=privacy;
+
+
+function links(r){
+ const arr=[link(doiURL(r.doi),'DOI')];
+ if(/^\d+$/.test(r.id))arr.push(link(pubURL(r.id),'PubMed'));
+ if(r.pmc)arr.push(link('https://pmc.ncbi.nlm.nih.gov/articles/'+enc(r.pmc)+'/','Full text'));
+ if(r.engine==='Europe PMC')arr.push(link('https://europepmc.org/article/'+(r.id.startsWith('PPR')?'PPR':'MED')+'/'+enc(r.id),'Europe PMC'));
+ if(r.engine==='OpenAlex')arr.push(link('https://openalex.org/'+enc(r.id),'OpenAlex'));
+ if(r.posted)arr.push(link(bioURL(r.doi),'bioRxiv'));
+ if(r.pre)arr.push(link(doiURL(r.pre),'Earlier version'));
+ if(r.registry==='DataCite')arr.push(link('https://api.datacite.org/dois/'+r.doi,'DataCite'));else arr.push(link('https://api.crossref.org/works/'+enc(r.doi).replace(/%2F/g,'/'),'Crossref'));
+ return arr.join(' ')
+}
+const pct=n=>Number(n.toFixed(1)),words=a=>a.map(t=>'<span class="tag">'+esc(t)+'</span>').join(' ')||'—';
+const meta=r=>[r.author,r.venue,(r.engine==='Europe PMC'&&r.date&&Number(r.date.slice(0,4))<r.year?r.year+' issue · online '+r.date.slice(0,4):r.year)].map(esc).join(' · '),score=r=>pct(r.score)+' / 100';
+const badge=r=>'<span class="badge '+(r.kind==='Preprint'?'pre':r.kind==='Review'?'rev':'')+'">'+esc(r.kind==='Journal'?'Journal article':r.kind)+'</span>';
+function barChart(r){
+ return dims.map((d,i)=>'<div class="meter"><span>'+d+'</span><div class="track"><div style="height:100%;background:#207964;width:'+(100*r.values[i])+'%"></div></div><b>'+pct(r.points[i])+' / '+sets[$('profile').value][i]+'</b></div>').join('')
+}
+function compareRank(r){
+ const i=subset.indexOf(r),other=i<10?subset[10]:subset[9];
+ if($('sort').value!=='best'||!other||i<0)return '';
+ let deltas=r.points.map((v,j)=>[v-other.points[j],dims[j]]).filter(([d])=>Math.abs(d)>.0001).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]));
+ const txt=Math.abs(r.score-other.score)<.0001?'Same total. '+(r.values[1]!==other.values[1]?'Question coverage breaks the tie.':r.values[3]!==other.values[3]?'Sentence coverage breaks the tie.':'Both coverage tests also tie. Alphabetical DOI order decides the position. This is not a scientific preference.')+'':deltas.map(([d,n])=>n+' '+(d>0?'+':'')+pct(d)).join(' · ');
+ return '<div class="shade"><b>Compared with #'+(i<10?11:10)+' · '+esc(other.author)+'</b><p>'+txt+'</p>'+jump(other,'Inspect the comparison')+'</div>'
+}
+function jump(r,text){return '<button class="neighbor" data-ref="'+db.verified.indexOf(r)+'">'+esc(r.title)+'<span>'+esc(text)+' · '+score(r)+'</span></button>'}
+function pane(r){
+ let notes=explain(r,db.x),i=subset.indexOf(r),h='<div class="titlebar"><b class="kicker">'+(i===-1?'Related record':'Paper '+(i+1))+'</b><b class="score">'+score(r)+'</b></div><h2>'+esc(r.title)+'</h2><div class="meta">'+meta(r)+'</div><div class="links">'+links(r)+'</div><div class="sectiontabs">'+['Read','Score','Network','Evidence'].map(s=>'<button data-sec="'+s+'" class="tab '+(s===section?'selected':'')+'">'+s+'</button>').join('')+'</div>';
+ if(section==='Read')h+=miniTakeaway(r)+bodySection(r)+'<h3>TLDR · abstract extract</h3><p>“'+esc(notes.outcome)+'”</p>'+(notes.extra?'<h3>Additional result or contrast</h3><p>“'+esc(notes.extra)+'”</p>':'')+'<h3>Why it surfaced</h3><p>'+esc(notes.why)+'</p><h3>Critical reading · '+esc(notes.method)+'</h3><p>'+esc(notes.limit)+'</p>'+(notes.caveat?'<h3>Possible caveat in the abstract</h3><p>“'+esc(notes.caveat)+'”</p>':'')+'<div class="shade"><b>'+esc(r.registry)+' match</b><p>DOI, title, first author, year and publication type matched. '+(r.kind==='Preprint'?'A posting is not proof of peer review.':'Individual peer review and scientific conclusions have not been verified.')+'</p></div>'+btn('score','See the score breakdown →');
+ if(section==='Score')h+='<p>'+esc($('profile').value)+' weighting · '+score(r)+' points</p>'+barChart(r)+'<p class="caption">'+(r.offline?'Lexical mode. The model was unavailable.':'MiniLM cosine similarity '+r.sim.toFixed(3)+'. Matched against the title and an abstract passage. '+(r.bridge?'Recovered by semantic screening.':''))+'</p><h3>Matched concepts</h3>'+words(r.matched)+'<h3>Missing concepts</h3>'+words(r.missing)+'<h3>Title matches</h3>'+words(r.titleHit)+'<h3>Repeated terms</h3>'+words(r.repeated)+'<h3>Best single sentence</h3><p>'+esc(r.joint?.text||'No matched sentence')+'</p><h3>Finding cue</h3><p>'+esc(r.signal?.text||'No qualifying sentence')+'</p>'+compareRank(r)+btn('about','Scoring guide ↗');
+ if(section==='Network'){
+ let near=neighbors(r,db.verified);
+ h+=mapOf(r,near)+'<p>Links are limited to verified papers in this run. Follow a title to open its notes.</p><h3>References in this search · '+r.to.length+'</h3>'+(r.to.slice().sort(order).map(v=>jump(v,'Cited by this paper')).join('')||'<p>No matching references supplied.</p>')+'<h3>Cited by in this search · '+r.from.length+'</h3>'+(r.from.slice().sort(order).map(v=>jump(v,'Cites this paper')).join('')||'<p>No citation link found in this set.</p>')+'<h3>Similar papers</h3><p>Suggestions use 75% sentence similarity and 25% shared terms weighted by rarity. The words below show overlap. These links do not imply a citation.</p>'+near.map(({v,keys})=>jump(v,keys.join(' · ')||'Similar meaning')).join('')+'<div id="outside">'+remoteLinks(r)+'</div>'
+ }
+ if(section==='Evidence'){
+ const snippet=r.highlight||explain(r,db.x).outcome||r.best?.text||'',p=r.abs.indexOf(snippet);
+ h+='<h3>Indexed abstract</h3><p>'+(p<0?esc(r.abs):esc(r.abs.slice(0,p))+'<span class="sentence">'+esc(snippet)+'</span>'+esc(r.abs.slice(p+snippet.length)))+'</p><hr><p>'+esc(r.doi)+'<br>Found through '+esc(r.collections.join(' · '))+'<br>Abstract from '+esc(r.textSource||r.engine)+'<br>Citations from '+esc(r.engine)+' · '+esc(r.cites??'unavailable')+'<br>Cross-check · '+esc(r.registry)+'<br>'+esc(db.time)+'<br>Indexed publication date · '+esc(r.date||r.year)+'</p>'
+ }
+ return h+'<div class="actions"><button id="ratePaper" class="link">Rate or flag this result →</button></div>'
+}
+function detail(r,scroll=false){
+ if(!r){active=null;$('detail').hidden=true;return}
+ active=r;if(section==='Read'&&!r.full&&!r.bodyError&&!r.reading&&!controller&&db.x.vector)inspectText(r,db);if(section==='Network')expandRefs(r,db);let el=$('detail');el.hidden=false;el.innerHTML=pane(r);el.scrollTop=0;
+ document.querySelectorAll('.card').forEach(c=>c.classList.toggle('active',list[+c.dataset.index]===r));
+ if(innerWidth<=760){const c=$('list').querySelector('.card.active');if(c)c.after(el);else $('list').prepend(el);if(scroll)el.scrollIntoView({block:'start'})}
+ else{document.querySelector('.results').append(el);if(scroll&&el.getBoundingClientRect().top>innerHeight*.5)el.scrollIntoView({block:'start'})}
+}
+function card(r,i){
+ const on=saved.some(v=>v.doi===r.doi),note=explain(r,db.x);
+ return '<article class="card" data-index="'+i+'"><span class="num">'+String(i+1).padStart(2,'0')+'</span><div class="inner"><div class="meta">'+badge(r)+'<b class="score">'+score(r)+'</b><button class="abstract-link" data-pane="Read" data-read="'+i+'">'+bodyLabel(r)+'</button><span>'+(r.focus?'Close match':'Related')+'</span>'+(r.fresh?'<span class="badge pre">New to search</span>':'')+'</div><button class="paperTitle">'+esc(r.title)+'</button><div class="meta">'+meta(r)+' · '+esc(r.cites??'—')+' citations</div>'+(r.missing.length?'<div class="caution">Unmatched search concepts · '+esc(r.missing.join(', '))+'</div>':'')+'<p>“'+esc(note.outcome)+'”</p><div class="actions"><button class="link" data-pane="Score">Why this score?</button> <span class="caption">·</span> <button class="link" data-pane="Network">Connections ('+(r.to.length+r.from.length)+')</button> <span class="caption">·</span> <button class="link" data-pane="Evidence">Abstract</button></div></div><button class="book" data-save="'+i+'" aria-label="'+(on?'Remove bookmark':'Save paper')+'">'+mark(on)+'</button></article>'
+}
+const filters={'All':r=>r.focus,'Related':r=>!r.focus,'All papers':r=>true,'Journal articles':r=>r.kind==='Journal','Reviews':r=>r.kind==='Review','Preprints':r=>r.kind==='Preprint','Proceedings':r=>r.kind==='Proceedings','Foundations':r=>r.year<=2018&&r.kind!=='Preprint','New to search':r=>r.fresh};
+function resetView(){
+ includeTies=false;tab='All';section='Read';active=null;$('size').value='10';$('sort').value='best';$('profile').value='Balanced';$('decade').innerHTML='<option value="">All years</option>'
+}
+function render(){
+ if(!db)return;
+ $('landing').hidden=true;$('workspace').hidden=false;
+ const x=db.x,rows=db.verified,dec=$('decade'),old=dec.value;
+ const years=uniq(rows.map(r=>10*Math.floor(r.year/10))).sort((a,b)=>b-a);
+ dec.innerHTML='<option value="">All years</option>'+years.map(d=>'<option value="'+d+'" '+(+old===d?'selected':'')+'>'+d+'s</option>').join('');
+ rows.forEach(r=>rate(r,$('profile').value));
+ const age=rows.filter(r=>!dec.value||10*Math.floor(r.year/10)===+dec.value);
+ $('tabs').innerHTML=Object.entries(filters).map(([n,f])=>{let num=age.filter(f).length;return !num&&n!==tab&&['Proceedings','New to search'].includes(n)?'':'<button class="tab '+(n===tab?'selected':'')+'" data-tab="'+n+'">'+(n==='All'?'Close matches':n)+'<small>'+num+'</small></button>'}).join('');
+ const sort=$('sort').value;
+ subset=age.filter(filters[tab]).sort((a,b)=>(sort==='cited'?(b.cites??-1)-(a.cites??-1):sort==='new'||sort==='old'?(sort==='new'?1:-1)*(b.date||String(b.year)).localeCompare(a.date||String(a.year)):0)||order(a,b));
+ const maxN=Number($('size').value),edge=subset[maxN-1],tied=sort==='best'&&edge?subset.slice(maxN).filter(r=>Math.abs(r.score-edge.score)<1e-8).length:0;
+ list=subset.slice(0,maxN+(includeTies?tied:0));showMatches(rows,x);
+ $('funnel').innerHTML=[[db.count,'Retrieved','sources'],[db.candidates.length,'Unique','unique'],[db.screen.length,'Screened in','screen'],[db.verified.length,'Metadata matched','verified'],[list.length,'Showing','showing']].map(([n,label,id])=>'<button class="step" data-action="'+id+'"><strong>'+n+'</strong><span>'+label+'</span></button>').join('');
+ $('summary').innerHTML='<span>Topic · '+esc(x.topic.join(' + '))+'</span><span>Question · '+esc(x.ask.join(' + ')||'topic only')+'</span>'+btn('excluded','Outside shortlist ('+(db.candidates.length-db.verified.length)+')')+btn('terms','Search terms ↗')+btn('track','Track query')+(tied?'<div class="tie">'+tied+' more '+(tied===1?'paper ties':'papers tie')+' with #'+maxN+' at '+score(edge)+'. '+btn('ties',includeTies?'Return to '+maxN:'Include ties')+(maxN===10?' &nbsp; '+btn('boundary','Compare #10 and #11'):'')+'</div>':'');
+ $('count').textContent=list.length+' of '+subset.length+(subset.length===1?' paper':' papers');
+ $('export').disabled=!list.length;
+ document.querySelector('.results').append($('detail'));
+ $('list').innerHTML=(list.map(card).join('')||'<div class="empty"><h3>No papers in this view</h3><p>Try a different tab or check the excluded records.</p>'+btn('excluded','Inspect excluded records')+'</div>')+(list.length&&list.length<subset.length?'<div class="shade"><b>Beyond this cut</b><p>Next up · '+esc(subset[list.length].title)+'</p><div class="actions">'+btn('all','Show all '+subset.length+' papers →')+(list.length===10&&sort==='best'?btn('boundary','Compare #10 and #11'):'')+'</div></div>':'');
+ detail(list.includes(active)?active:list[0]);syncCount();if(!controller&&db.x.vector)inspectTop(db,list)
+}
+
+
+function audit(stage='sources'){
+ if(!db)return;
+ if(stage==='sources'){
+ pop('<div class="kicker">Live run · '+esc(db.time)+'</div><h2>Where the papers came from</h2><p>'+esc(db.x.k)+' · '+esc(db.x.q)+'</p><p>Returned rows are capped samples. Index totals overlap. Open a source to see its actual query and response.</p>'+db.log.map(z=>'<div class="sourceRow">'+link(z.url,z.name)+'<p>'+esc(z.error?'Unavailable · '+z.error:z.n+' retrieved of '+(z.total??'unknown')+' index matches')+'</p></div>').join('')+'<div class="actions">'+btn('removed','Merged or removed ('+db.removed.length+')')+btn('excluded','Outside verification')+btn('auditCSV','Export audit CSV ↓')+'</div>'+external(db.x.k,db.x.q));return
+ }
+ let data=stage==='removed'?db.removed:stage==='excluded'?db.candidates.filter(r=>r.reason||r.failure):stage==='unique'?db.candidates:stage==='screen'?db.screen:stage==='showing'?list:db.verified;
+ const names={removed:'Merged or removed',excluded:'Outside the verified set',unique:'Distinct records',screen:'Passed text screening',verified:'Metadata matched',showing:'Current reading list'};
+ pop('<h2>'+names[stage]+' · '+data.length+'</h2><p>Look for a title, author, DOI or exclusion reason. Unverified items stay available here even if they did not make the top ten.</p><input type="search" placeholder="Search these records" id="lookup"><div id="hits"></div>');
+ function find(){
+ const query=$('lookup').value.toLowerCase();
+ $('hits').innerHTML=data.filter(r=>[r.title,r.author,r.doi,r.failure,r.reason].join(' ').toLowerCase().includes(query)).map(r=>{
+ const ix=db.verified.indexOf(r);
+ return '<div class="sourceRow"><b>'+esc(r.title)+'</b><p>'+esc([r.author,r.year,r.reason||r.failure||(ix>=0?'Verified · '+score(r):r.collection)].filter(Boolean).join(' · '))+'</p><div class="links">'+(r.doi?link(doiURL(r.doi),r.doi):r.id&&/^\d+$/.test(r.id)?link(pubURL(r.id),'PubMed'):'')+(r.linked?(doi(r.linked)?link(doiURL(r.linked),'Publication'):link(pubURL(r.linked),'Publication')):'')+(ix>=0?'<button class="link" data-ref="'+ix+'">View record</button>':'')+'</div></div>'
+ }).join('')||'<p>No match in this stage.</p>'
+ }
+ $('lookup').oninput=find;find()
+}
+function choice(){
+ pop('<h2>Try a question</h2>'+[['IDPs','How does salt concentration affect IDP phase separation?'],['Graph coloring','How does maximum degree affect the chromatic number?'],['Solar cells','How does humidity affect perovskite stability?'],['FUS','Does salt affect FUS phase separation?'],['Machine learning','How does pruning affect inference latency?']].map(([k,q])=>'<button class="neighbor" data-example="'+esc(k)+'" data-question="'+esc(q)+'">'+esc(k)+'<span>'+esc(q)+'</span></button>').join('')+'<p>Choose an example to fill the form, then search to run it live.</p>')
+}
+function saveCSV(auditAll){
+ const h=['Rank','Title','First author','Year','Venue','Type','Identifier','DOI','Resolution','Score /100','Profile',...dims,'Matched','Missing','Citation count','Count source','Prior DOI','Linked version','Registry','Abstract extract','Reading note','Scope check','Study cues','Potential caveat','Reference DOIs in this run','Acquisition channels','Query','Question','Time UTC','Indexed date','Additional contrast','Full text source','Body passage','Location','Possible limit in body','Full text URL','Match category'];
+ const records=auditAll?[...db.candidates,...db.removed]:list;
+ const csv=[h,...records.map(r=>{
+ const i=subset.indexOf(r),ok=db.verified.includes(r),n=ok?explain(r,db.x):{};
+ return [i<0?'':i+1,r.title,r.author,r.year,r.venue,r.kind,r.id,r.doi,r.reason||r.failure||(ok?'Metadata matched':''),r.points?pct(r.score):'',$('profile').value,...(r.points?.map(pct)||Array(7).fill('')),r.matched?.join(', '),r.missing?.join(', '),r.cites,r.engine,r.pre,r.linked,r.registry,n.outcome,n.why,n.limit,n.method,n.caveat,r.to?.map(key).join(' '),r.collections?.join(' | ')||r.collection,db.x.k,db.x.q,db.time,r.date,n.extra,r.full?.source,r.full?.main?.s,r.full?.main?.h,r.full?.boundary?.s,r.full?.url,ok?(r.focus?'Close match':'Related'):'']
+ })].map(row=>row.map(c=>'"'+String(c??'').replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.download='Search Guru-'+(auditAll?'audit':'reading-list')+'.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function savePaper(r){
+ const i=saved.findIndex(v=>v.doi===r.doi);
+ if(i>=0)saved.splice(i,1);else saved.unshift({doi:r.doi,author:r.author,year:r.year,title:r.title,question:db.x.q});
+ persist('sg-library',saved);bookmarks();render()
+}
+function shelf(){
+ pop('<h2>Saved papers</h2>'+ (saved.length?saved.map((r,i)=>'<div class="sourceRow">'+link(doiURL(r.doi),r.title)+'<p>'+esc(r.author)+' · '+esc(r.year)+' · '+esc(r.question)+'</p>'+btn('delete'+i,'Remove')+'</div>').join(''):'<p>Bookmark a result to keep its DOI and question here.</p>'))
+}
+function same(a,b){return norm(a.k)===norm(b.k)&&norm(a.q)===norm(b.q)}
+function track(x){
+ if(!tracks.some(t=>same(x,t)))tracks.push({k:x.k,q:x.q,seen:db&&same(db.x,x)?db.verified.map(key):[],time:db&&same(db.x,x)?db.time:''});
+ persist('sg-tracks',tracks);tracking()
+}
+function tracking(){
+ const x=queryOf($('keyword').value.trim(),$('question').value.trim());
+ pop('<h2>Tracked searches</h2><p>Run again to identify papers newly matched in this browser. A paper can be new to your search even if it was published years ago. The optional five-minute feed check runs only while this file is open.</p>'+((x.k&&x.q&&!tracks.some(t=>same(x,t)))?'<div class="shade"><p>'+esc(x.q)+'</p>'+btn('add','Track current inputs')+'</div>':'')+tracks.map((t,i)=>'<div class="sourceRow"><b>'+esc(t.k)+'</b><p>'+esc(t.q)+'</p><p>'+esc(t.time||'No run yet')+'</p><div class="row">'+btn('run'+i,'Run live')+btn('drop'+i,'Remove')+'</div></div>').join(''))
+}
+function setForm(k,q){$('keyword').value=k;$('question').value=q;close();$('keyword').focus();$('keyword').dispatchEvent(new Event('input'))}
+function action(code){
+ if(code==='about')return about();
+ if(code==='add')return track(queryOf($('keyword').value.trim(),$('question').value.trim()));
+ if(code.startsWith('run')){let t=tracks[+code.slice(3)];setForm(t.k,t.q);$('form').requestSubmit();return}
+ if(code.startsWith('delete')){saved.splice(+code.slice(6),1);persist('sg-library',saved);bookmarks();shelf();render();return}
+ if(code.startsWith('drop')){tracks.splice(+code.slice(4),1);persist('sg-tracks',tracks);tracking();return}
+ if(!db)return;
+ switch(code){
+ case 'track':return track(db.x);
+ case 'auditCSV':return saveCSV(true);
+ case 'terms':return pop('<h2>What the search understood</h2><p>'+esc(db.x.k)+' · '+esc(db.x.q)+'</p>'+db.x.all.map(t=>'<div class="sourceRow"><b>'+esc(t)+' · '+(db.x.topic.includes(t)?'topic':'question')+'</b><p>'+esc(choices(t).join(', '))+'</p></div>').join('')+'<p>Common question words and some generic modifiers are ignored. Simple English plural handling and the aliases above are used for scoring. Ambiguous acronyms, spelling differences, negation and unrecognized synonyms can lead to missed papers. Retrieval uses a subset of these terms for some channels.</p>'+btn('sources','Inspect exact queries'));
+ case 'ties':includeTies=!includeTies;return render();
+ case 'all':$('size').value='9999';render();return;
+ case 'boundary':return pop('<h2>At the cutoff</h2>'+[subset[9],subset[10]].map((r,i)=>'<h3>#'+(10+i)+' · '+esc(r.title)+'</h3>'+barChart(r)).join('')+compareRank(subset[9]));
+ case 'score':section='Score';return detail(active);
+ default:return audit(code)
+ }
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(b){
+ const v=b.dataset;
+ if(v.action)return action(v.action);
+ if(v.example)return setForm(v.example,v.question);
+ if(v.ref!==undefined){close();section='Read';return detail(db.verified[+v.ref],true)}
+ if(v.tab){includeTies=false;tab=v.tab;section='Read';active=null;$('sort').value=tab==='Foundations'?'cited':tab==='Preprints'?'new':'best';return render()}
+ if(v.sec){section=v.sec;return detail(active)}
+ if(v.save!==undefined)return savePaper(list[+v.save])
+ }
+ const c=e.target.closest('article');
+ if(c){section=b?.dataset.pane||'Read';detail(list[+c.dataset.index],true)}
+});
+for(const id of ['sort','size','decade','profile'])$(id).onchange=()=>{includeTies=false;active=null;section='Read';render()};
+$('audit').onclick=()=>audit();$('export').onclick=()=>saveCSV(false);
+$('reset').onclick=choice;$('watch').onclick=tracking;$('saved').onclick=shelf;
+$('home').onclick=$('brand').onclick=()=>{window.scrollTo({top:0,behavior:'smooth'});$('keyword').focus()};
+$('cancel').onclick=()=>controller?.abort();
+$('question').required=true;
+$('question').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('form').requestSubmit()}};
+$('form').oninput=()=>{if(db&&!controller)$('status').textContent='Current results still refer to “'+db.x.q+'”. Submit to run a new search.'};
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(controller)return;
+ const x=queryOf($('keyword').value.trim(),$('question').value.trim());
+ if(!x.topic.length||!x.q){$('status').textContent='Enter a topic and a research question.';return}
+ const c=controller=new AbortController();
+ for(const id of ['go','keyword','question','reset','watch'])$(id).disabled=true;
+ $('bar').hidden=$('cancel').hidden=false;$('workspace').hidden=true;$('landing').hidden=false;
+ stopFresh();lastFresh=null;loadAI().catch(()=>{});const show=(what,n,m)=>{if(c.signal.aborted)return;$('status').textContent=what+' · '+n+' of '+m;$('bar').max=m||1;$('bar').value=n};
+ try{
+ show('Starting live search',0,searches(x).length);
+ const result=await run(x,c.signal,show);
+ if(c.signal.aborted)throw Error('Cancelled');
+ result.repeat=repeatNote(result);db=result;
+ let trackingMsg='',t=tracks.find(t=>same(t,x));
+ if(t){
+ const seen=new Set(t.seen);
+ db.verified.forEach(r=>{r.fresh=!!t.time&&!seen.has(key(r));seen.add(key(r))});
+ trackingMsg=t.time?' · '+db.verified.filter(r=>r.fresh).length+' newly matched':' · Tracking baseline created';
+ if(db.verified.length){t.seen=[...seen].slice(-4000);t.time=db.time;persist('sg-tracks',tracks)}
+ }
+ resetView();render();
+ freshText();if(!db.x.vector){$('profile').value='Lexical';render()}const issues=db.screen.filter(r=>/unavailable|request failed/i.test(r.failure||'')).length,failed=db.log.filter(s=>s.error).length;
+ $('status').textContent='Live · '+new Date(db.time).toLocaleString()+' · '+(db.log.length-failed)+'/'+db.log.length+' index requests · '+(db.x.vector?'MiniLM active':'Model unavailable · lexical only')+(failed?' · Partial coverage':'')+(issues?' · '+issues+' unavailable checks':'')+trackingMsg+' · Scores measure text match only.';
+ }catch(ex){
+ $('status').textContent=(c.signal.aborted?'Search cancelled.':'Search failed. '+ex.message)+(db?' Showing the prior run for “'+db.x.q+'”.':'');if(db)render();
+ }finally{
+ $('bar').hidden=$('cancel').hidden=true;
+ for(const id of ['go','keyword','question','reset','watch'])$(id).disabled=false;
+ controller=null;if(db){inspectTop(db,list);syncCount()}
+ }
+};
+bookmarks();$('status').textContent='Live search · The language model runs on this device. Public indexes receive search terms.';
+
+
+
+
+function mapOf(r,near){
+ const left=r.from.slice().sort(order).slice(0,3),right=r.to.slice().sort(order).slice(0,3);
+ if(!left.length&&!right.length)return semanticMap(r,near);
+ const name=v=>esc(v.author.split(' ').at(-1).slice(0,12));
+ const draw=(nodes,x,isLeft)=>nodes.map((v,i)=>{
+ let y=91+(i-(nodes.length-1)/2)*57;
+ return '<path d="M'+(isLeft?x+48:253)+' '+(isLeft?y:91)+' L'+(isLeft?143:x-48)+' '+(isLeft?91:y)+'" stroke="#6c978a" stroke-width="1.5" marker-end="url(#ar)"/><g class="jumpNode" tabindex="0" role="button" data-node="'+db.verified.indexOf(v)+'" aria-label="'+esc(v.title)+'"><title>'+esc(v.title)+'</title><rect x="'+(x-46)+'" y="'+(y-22)+'" width="92" height="44" rx="7" fill="#e9f4ed" stroke="#aac9bc"/><text x="'+x+'" y="'+(y-3)+'">'+name(v)+'</text><text x="'+x+'" y="'+(y+13)+'" fill="#476e65">'+v.year+'</text></g>'
+ }).join('');
+ return '<div class="map"><svg viewBox="0 0 396 188" width="100%" role="group" aria-label="Local citation network. Arrows point to the cited work." text-anchor="middle" font-size="12" fill="#114e41"><defs><marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#6c978a"/></marker></defs>'+draw(left,50,true)+draw(right,346,false)+'<rect x="145" y="65" width="106" height="52" rx="8" fill="#125e51"/><text fill="white" x="198" y="88">'+name(r)+'</text><text fill="white" x="198" y="104">'+r.year+'</text></svg><div class="caption">Arrows point to the cited work. Up to three papers per side, ordered by score.</div></div>'
+}
+document.addEventListener('click',e=>{let g=e.target.closest('[data-node]');if(g)detail(db.verified[+g.dataset.node],true)});
+document.addEventListener('keydown',e=>{let g=e.target.closest('[data-node]');if(g&&['Enter',' '].includes(e.key)){e.preventDefault();detail(db.verified[+g.dataset.node],true)}});
+
+
+const earlierRuns=new Map();
+function repeatNote(result){
+ const q=JSON.stringify([result.x.k,result.x.q]),ids=result.verified.filter(r=>r.focus).sort(order).slice(0,10).map(key),prior=earlierRuns.get(q);
+ earlierRuns.set(q,ids);
+ if(earlierRuns.size>25)earlierRuns.delete(earlierRuns.keys().next().value);
+ if(!prior)return '';
+ const overlap=ids.filter(v=>prior.includes(v)).length;
+ if(!ids.length&&!prior.length)return 'Both runs found zero close matches.';
+ if(JSON.stringify(ids)===JSON.stringify(prior))return 'Same '+ids.length+' '+(ids.length===1?'paper':'papers in the same order')+' as your previous search in this tab.';
+ return 'Of the '+prior.length+' previous picks, '+overlap+' appear again. This run has '+ids.length+' picks. Index and availability changes can affect results.'
+}
+function anchors(x){
+ return uniq((x.k+' '+x.q).match(/[a-zA-Z0-9]+/g)?.filter(w=>/[0-9]/.test(w)||/^[A-Z]{2,}s?$/.test(w)).flatMap(w=>tokenize(w)).filter(w=>x.all.includes(w)&&!['idp','llps','salt'].includes(w))||[])
+}
+function closeMatch(r,x){
+ const required=anchors(x),ok=t=>r.matched.includes(t);
+ return required.every(ok)&&r.values[1]>=.75&&(r.values[0]===1||required.length>0&&r.bridge&&r.sim>=.51&&x.topic.length===1&&x.ask.includes(required[0]))
+}
+function showMatches(rows,x){
+ const n=rows.filter(r=>r.focus).length,rel=rows.length-n,bad=db.log.filter(z=>z.error).length,unresolved=db.screen.filter(r=>/failed|unavailable|unresolved/i.test(r.failure||'')).length;
+ const msg=n?n+' close '+(n===1?'match':'matches')+' in this search':bad||unresolved?'No close match confirmed · partial search':'No close match found in this search';
+ const summary=n?'Check the passage before relying on a result. Scores reflect similarity to your question.':'This does not show that the question is unsolved. Try a synonym or remove one condition.';
+ const names=anchors(x);
+ $('matchState').innerHTML='<div><strong>'+msg+'</strong> '+(rel?'<button type="button" class="link" id="switchSet">'+(tab==='Related'?'Back to close matches':'See '+rel+' related papers →')+'</button>':'')+'</div><div>'+summary+'</div>'+(bad||unresolved?'<div class="warn">'+bad+' index requests failed · '+unresolved+' paper checks incomplete. Retry for better coverage.</div>':'')+'<details><summary>How were these chosen?</summary>We check publication details, then look for the topic and at least 75% of the question terms in each title and abstract combined. '+(names.length?'Required terms include <b>'+esc(names.join(', '))+'</b>. A named subject with strong semantic similarity can also qualify for a single-term topic. ':'')+'Some terms are grouped as synonyms. Wording can miss details like direction, units or comparisons. A match does not prove the paper answers your question or passed peer review. Other tabs show the wider set. Counts here cover all years.</details>';
+ const absent=names.filter(t=>!rows.some(r=>r.matched.includes(t)));
+ if(!n&&rows.length&&absent.length)$('matchState').insertAdjacentHTML('afterbegin','<div class="warn">Unmatched terms across the checked papers · '+esc(absent.join(', '))+'</div>');
+ const limited=uniq(db.log.filter(z=>z.error?.includes('429')).map(z=>new URL(z.url).hostname));
+ if(limited.length)$('matchState').insertAdjacentHTML('beforeend','<div class="warn">Request limit reached at '+esc(limited.join(', '))+'. Please try again later.</div>');
+ if(db.repeat)$('matchState').insertAdjacentHTML('beforeend','<div>Default shortlist · '+esc(db.repeat)+'</div>');
+ if($('switchSet'))$('switchSet').onclick=()=>{tab=tab==='Related'?'All':'Related';$('decade').value='';active=null;section='Read';render()};
+ $('three').disabled=list.length<2;$('three').hidden=list.length<2;$('three').textContent=list.length===2?'Compare two papers':'Compare three papers'
+}
+
+
+
+function drawing(s){
+ const color='#137661',blue='#405cb3',amber='#ca7c3a',ink='#204441';
+ const circle=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+ const line=(a,b,c,d,col,w=1.8)=>'<path d="M'+a+' '+b+' L'+c+' '+d+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" stroke-linecap="round"/>';
+ const svg=(body)=>'<svg viewBox="0 0 116 77" width="116" height="77" aria-hidden="true">'+body+'</svg>';
+ let tag='',art='',type=norm(s);
+ if(/graph color|chromatic|vertices|vertex|planar graph|graph theor/.test(type)){
+ tag='Graph structure';let pts=[[13,39],[39,13],[47,60],[72,17],[99,40],[81,64]];
+ for(const [a,b] of [[0,1],[0,2],[1,2],[1,3],[2,3],[2,5],[3,4],[4,5],[3,5]])art+=line(...pts[a],...pts[b],'#90aea6',2);
+ pts.forEach(([x,y],i)=>art+=circle(x,y,7,[color,blue,amber,color,amber,blue][i]));
+ }else if(/phase sep|condensat|droplet|coacerv|llps/.test(type)){
+ tag='Condensation';art+='<ellipse cx="66" cy="37" rx="30" ry="30" fill="#b4dfce" stroke="#328b73" stroke-width="1.6"/>';
+ for(let i=0;i<25;i++){const a=i*2.4,d=4.77*Math.sqrt(i);art+=circle(66+Math.cos(a)*d,37+Math.sin(a)*d,2.7,[blue,color,amber,color][i%4])}
+ for(const [x,y]of [[18,15],[12,40],[23,56],[106,24],[102,60],[34,28],[43,70]])art+=circle(x,y,2.6,x%2?color:blue)
+ }else if(/solar cell|perovskite|photovoltaic/.test(type)){
+ tag='Photovoltaics';art=circle(21,17,9,amber)+'<g transform="translate(35 31) skewX(-22)"><rect width="72" height="36" rx="3" fill="#3c62ad"/>';
+ for(let i=1;i<5;i++)art+=line(i*14.4,0,i*14.4,36,'white',1);art+=line(0,18,72,18,'white',1)+'</g>';
+ for(const x of [52,70,88])art+='<path d="M'+x+' 5q-11 17 0 17q11 0 0-17" fill="#60a99e"/>';
+ }else if(/network|classifi|machine learning|inference|model prun/.test(type)){
+ tag='Model';for(let i=0;i<3;i++)for(let j=0;j<4;j++){art+=line(17,16+i*22,58,9+j*19,'#9ab9ac',1.2)+line(58,9+j*19,98,16+i*22,'#9ab9ac',1.2)}
+ for(let j=0;j<4;j++)art+=circle(58,9+j*19,5,blue);for(let i=0;i<3;i++)art+=circle(17,16+i*22,5,amber)+circle(98,16+i*22,5,color)
+ }else if(/protein|molecul|electrolyte|catalys|chemic|polymer/.test(type)){
+ tag='Molecular system';let pts=[[17,47],[38,24],[60,45],[81,23],[100,43],[55,67],[34,5]];for(const [a,b]of [[0,1],[1,2],[2,3],[3,4],[2,5],[1,6]])art+=line(...pts[a],...pts[b],ink,3);pts.forEach(([x,y],i)=>art+=circle(x,y,i===6?4:7,[blue,color,amber][i%3]))
+ }else if(/proof|theorem|conjecture|bound|inequality/.test(type)){
+ tag='Mathematical claim';art='<g fill="none" stroke="#137661" stroke-width="2"><rect x="8" y="9" width="100" height="55" rx="8"/><path d="M20 24h27m-27 9h49M20 48h34"/></g><text x="79" y="53" font-size="25" fill="#405cb3">∎</text>'
+ }else{
+ tag='Study focus';art='<rect x="31" y="6" width="50" height="63" rx="6" fill="#fff" stroke="#49867a" stroke-width="2"/>';for(const y of [20,30,40,50])art+=line(40,y,72,y,'#87ab9e',3);art+=circle(76,43,14,'#ccebe1')+line(86,53,101,68,color,6)+'<circle cx="76" cy="43" r="14" stroke="#12654e" stroke-width="3" fill="none"/>'
+ }
+ return {tag,svg:svg(art)}
+}
+function inlineHighlight(text,x){
+ const terms=uniq(x.all.flatMap(choices)).sort((a,b)=>b.length-a.length).filter(w=>/^[\p{L}\p{N} -]+$/u.test(w));
+ if(!terms.length)return esc(text);
+ const re=new RegExp('(\\b(?:'+terms.join('|')+')\\b)','gi');
+ return text.split(re).map((s,i)=>i%2?'<mark>'+esc(s)+'</mark>':esc(s)).join('')
+}
+function miniTakeaway(r){
+ const n=explain(r,db.x),f=r.full;
+ let source=f?.main?'Article body':'Abstract';
+ let options=f?.main?[f.main.s,f.second?.s]:[r.best?.text,n.extra];
+ const contrast=/\b(?:but|whereas|while|although|first|then|unlike|in contrast|followed by|however|versus|compared with|increased|reduced|suppressed|enhanced|lower|greater|higher|inhibit\w*|increase\w*|decrease\w*|promot\w*|revers\w*|achiev\w*|prove\w*|bound\w*)\b/i;
+ const paired=[...options,r.best?.text,n.extra].find(s=>reportedContrast(s,db.x));
+ if(paired&&!options.includes(paired))source='Abstract';
+ const chosen=paired||options.find(s=>relationDiagram(s,db.x))||options.find(s=>s&&contrast.test(s)&&s.length<330&&!/^(?:thus,? it|they |this |these |it )/i.test(s))||options[0];
+ if(!chosen)return '';
+ if(paired){
+ r.visualQuote=chosen;
+ return '<div class="takeaway"><div class="titlebar"><span class="kicker">Reported contrast</span><button class="link" data-locate="'+(source==='Article body'?'full':'abstract')+'">'+source+' ↗</button></div>'+reportedContrast(chosen,db.x)+'<small>Arrows reflect directional wording in this sentence. No effect size is implied.</small></div>'
+ }
+ const picture=drawing(r.title+' '+chosen);
+ const split=chosen.match(/^(.{22,170}?)([,;]?\s+(?:but|whereas|while|and then|followed by|before|compared with|in contrast|rather than)\s+.{14,185})$/i);
+ const rel=relationDiagram(chosen,db.x);r.visualQuote=chosen;let parts=split?[split[1],split[2].trim()]:[chosen],target=source==='Article body'?'full':'abstract';
+ const motif=(s)=>{
+ const down=/\b(decreas\w*|suppress\w*|lower\w*|reduc\w*|weaken\w*|declin\w*|inhibit\w*|dissolv\w*)\b/i.test(s);
+ const up=/\b(increas\w*|enhanc\w*|higher|promot\w*|rais\w*|stronger|improv\w*)\b/i.test(s);
+ return up!==down&&!/not|no |cannot|neither|without|lack|unchanged|fail|unlikely|associated|may |might |could /i.test(s)?(up?'↗':'↘'):'•'
+ };
+ return '<div class="takeaway"><div class="titlebar"><span class="kicker">Visual takeaway</span><button class="link" data-locate="'+target+'">'+source+' ↗</button></div><div class="sketch"><div>'+picture.svg+'<small>'+esc(picture.tag)+'</small></div><div class="parts">'+(rel||parts.map((s,i)=>'<div><b>'+(parts.length===1?'“':i+1)+'</b><span>'+inlineHighlight(s,db.x)+'</span></div>').join(''))+'</div></div><small>Illustrative icon · exact text from the '+source.toLowerCase()+'. Highlighting shows query terms.</small></div>'
+}
+function bodyLabel(r){
+ return r.full?(r.full.main?'Body passage found':'Body checked · no clear hit'):r.reading?'Reading article…':r.bodyError?'Abstract only':r.pmc||fullURL(r)?'Check article':'Abstract only'
+}
+function bodySection(r){
+ const f=r.full;
+ let h='<div id="articleBody"><div class="titlebar"><h3>Full-text evidence</h3><label class="upload">Attach PDF<input type="file" id="localDoc" accept=".pdf,application/pdf" hidden></label></div>';
+ if(r.reading)return h+'<p>Checking the document and ranking passages on this device…</p></div>';
+ if(r.bodyError)h+='<p>'+esc(r.bodyError)+'</p>';
+ if(!db.x.vector)return h+'<p>Local model unavailable. Body analysis requires a recent desktop browser with WebAssembly.</p></div>';if(!f)return h+'<p>Using the indexed abstract. Attach a text PDF you can access to analyze it locally.</p>'+((r.pmc||fullURL(r))?'<button class="link" id="manualRead">Check open text ↗</button>':'')+'</div>';
+ h+='<p>'+esc(f.source)+' · '+f.count+' candidate sentences · '+f.scanned+' embedded</p>';
+ if(!f.main)h+='<div class="shade">No clear results passage matched. The summary stays at abstract level.</div>';
+ for(const [label,key]of [['Matched passage','main'],['Additional context','second'],['Possible limitation','boundary'],['Methods','methods']]){
+ const a=f[key];if(!a||!f.chunks[a.i].text.includes(a.s))continue;
+ const suffix=a.page?'#page='+a.page:a.anchor?'#'+enc(a.anchor):'';
+ h+='<details '+(key==='main'?'open':'')+'><summary>'+label+'</summary><p>'+esc(a.h)+' · '+(a.page?'PDF':'paragraph '+(a.i+1))+'</p><p>“'+inlineHighlight(a.s,db.x)+'”</p><div class="links"><button class="link" data-ctx="'+key+'">Read in context</button>'+(f.url?link(f.url+suffix,'Source'):'')+'</div></details>'
+ }
+ return h+'<p class="caption">Passages may discuss prior work. Check the surrounding text. No automated reading of figures or equations.</p><button class="link" data-ctx="all">Search the article text →</button></div>'
+}
+function showContext(r,which){
+ const f=r.full;if(!f)return;
+ const a=f[which];
+ pop('<div class="kicker">Article text · '+esc(f.source)+'</div><h2>'+esc(r.title)+'</h2><input type="search" id="lookup" placeholder="Find words in this paper"><div id="hits"></div>');
+ function show(){
+ const v=$('lookup').value.toLowerCase();
+ $('hits').innerHTML=f.chunks.map(({h,text},i)=>{
+ if(v&&!text.toLowerCase().includes(v))return '';
+ return '<div class="sourceRow" id="par'+i+'"><b>'+esc(h)+' · '+(i+1)+'</b><p>'+(a&&i===a.i?esc(text).replace(esc(a.s),'<mark>'+esc(a.s)+'</mark>'):esc(text))+'</p></div>'
+ }).join('')||'<p>No matching text.</p>'
+ }
+ show();$('lookup').oninput=show;if(a)$('par'+a.i)?.scrollIntoView({block:'center'})
+}
+function refreshPanel(r,D){
+ if(db!==D)return;
+ const i=list.indexOf(r);
+ if(i!==-1){const v=document.querySelector('[data-read="'+i+'"]');if(v)v.textContent=bodyLabel(r)}
+ if(active===r&&section==='Read'){
+ const box=$('detail'),prev=box.scrollTop;box.innerHTML=pane(r);box.scrollTop=prev
+ }
+ syncCount()
+}
+function syncCount(){
+ if(!$('bodyCount')||!db)return;
+ const tr=list.slice(0,10);$('bodyCount').textContent=tr.length?tr.filter(r=>r.full?.main).length+' of '+tr.length+' with body evidence'+(tr.some(r=>r.reading)?' · checking…':''):''
+}
+function compareThree(){
+ const options=subset.slice(0,Math.max(3,Math.min(14,subset.length))),picked=options.slice(0,1);
+ while(picked.length<3&&picked.length<options.length){
+ let utility=r=>r.score+(r.full?.main?5:0)+(picked.some(a=>kinds(a)[0]===kinds(r)[0])?0:6)-Math.max(...picked.map(v=>v.embedding&&r.embedding?cos(v.embedding,r.embedding)*14:0));
+ picked.push(options.filter(r=>!picked.includes(r)).sort((a,b)=>utility(b)-utility(a))[0])
+ }
+ if(!picked.length)return;
+ pop('<div class="kicker">Reading plan</div><h2>Where to start reading</h2><p>'+esc(db.x.q)+'</p><div class="tri">'+picked.map((r,i)=>{
+ const note=explain(r,db.x);
+ return '<div class="sourceRow"><div class="kicker">'+(i?'Another perspective':'First in your current sort')+' · #'+(subset.indexOf(r)+1)+'</div><h3>'+esc(r.title)+'</h3><p>'+meta(r)+'</p><div class="tag">'+esc(note.method)+'</div><p>“'+esc(r.full?.main?.s||note.outcome)+'”</p><p><b>Check</b> · '+esc(note.limit)+'</p><button class="link" data-ref="'+db.verified.indexOf(r)+'">'+bodyLabel(r)+' →</button></div>'
+ }).join('')+'</div><p>First pick follows your sort. From the first 14 results, each next pick adds 5 points for a matched body passage and 6 for a new study cue, then subtracts up to 14 for semantic overlap. This does not change the ranking.</p>')
+ $('modal').classList.add('wide')
+}
+$('modal').addEventListener('close',()=>$('modal').classList.remove('wide'));
+document.addEventListener('change',e=>{if(e.target.id==='localDoc'&&e.target.files[0]&&active)inspectText(active,db,e.target.files[0])});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='manualRead')inspectText(active,db);
+ if(b.dataset.ctx)showContext(active,b.dataset.ctx);
+ if(b.dataset.locate==='full')showContext(active,active.full?.second?.s===active.visualQuote?'second':'main');
+ if(b.dataset.locate==='abstract'){section='Evidence';active.highlight=active.visualQuote;detail(active,true)}
+ if(b.id==='three')compareThree()
+});
+
+
+
+let timer=0,lastFresh=null;
+function stopFresh(){
+ clearInterval(timer);timer=0;if($('auto'))$('auto').checked=false
+}
+function freshText(){
+ if(!db)return;
+ const z=lastFresh;
+ $('fresh').innerHTML=(z?'Checked '+new Date(z.at).toLocaleTimeString()+' · '+z.good+'/'+z.total+' feeds · '+z.items.length+' possible leads':'Recent leads')+' ↗'
+}
+async function recent(D,open){
+ if(!D||D.pending)return;
+ D.pending=true;$('fresh').textContent='Checking feeds…';
+ const x=D.x,cutoff=new Date(Date.now()-36*3600e3).toISOString().slice(0,10),k=x.topic.map(t=>choices(t)[0]).join(' '),field=x.topic.slice(0,3).map(t=>'('+choices(t).map(s=>'TITLE_ABS:"'+s+'"').join(' OR ')+')').join(' AND ');
+ const sources=[
+ ['Europe PMC','https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+new URLSearchParams({query:field,sort:'FIRST_IDATE_D desc',pageSize:45,format:'json',resultType:'core'}),d=>d.resultList.result.map(o=>[o.title,o.abstractText,o.doi,o.firstIndexDate,'indexed'])],
+ ['OpenAlex','https://api.openalex.org/works?'+new URLSearchParams({search:k,sort:'publication_date:desc',per_page:40,filter:'from_publication_date:'+cutoff,select:'title,doi,publication_date,abstract_inverted_index'}),d=>d.results.map(o=>[o.title,Object.keys(o.abstract_inverted_index||{}).join(' '),o.doi,o.publication_date,'publication date'])],
+ ['Crossref','https://api.crossref.org/works?'+new URLSearchParams({'query.bibliographic':k,filter:'from-created-date:'+cutoff,rows:40,sort:'created',select:'title,DOI,created,abstract'}),d=>d.message.items.map(o=>[o.title?.[0],o.abstract,o.DOI,o.created?.['date-time'],'registered'])],
+ ['arXiv via DataCite','https://api.datacite.org/dois?'+new URLSearchParams({query:k,prefix:'10.48550',sort:'-created','page[size]':20}),d=>d.data.map(({attributes:a})=>[a.titles?.[0]?.title,a.descriptions?.[0]?.description,a.doi,a.created,'registered'])],
+ ['bioRxiv','https://api.biorxiv.org/details/biorxiv/'+cutoff+'/'+new Date().toISOString().slice(0,10)+'/0/json',d=>d.collection.map(a=>[a.title,a.abstract,a.doi,a.date,'posted'])]
+ ];
+ const known=new Set(D.verified.map(key)),fresh=new Map(),log=[];
+ await Promise.all(sources.map(async([name,url,parse])=>{
+ try{
+ let res=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(25000),referrerPolicy:'no-referrer'});
+ if(!res.ok)throw Error();const a=parse(await res.json());log.push({name,url,n:a.length});
+ for(let [title,abs,id,date,label] of a){
+ id=doi(id);title=strip(title);if(!id||!title||!date||date.slice(0,10)<cutoff||date.slice(0,10)>new Date().toISOString().slice(0,10)||known.has(id))continue;
+ const txt=new Set(tokenize(title+' '+strip(abs),false));
+ if(coverage(x.topic,txt)<.5||x.ask.length&&!coverage(x.ask,txt))continue;
+ let entry={id,title,date,label,name};
+ if(!fresh.has(id)||fresh.get(id).date<date)fresh.set(id,entry)
+ }
+ }catch{log.push({name,url,error:true})}
+ }));
+ D.pending=false;if(D!==db)return;
+ const items=Array.from(fresh.values()).sort((a,b)=>b.date.localeCompare(a.date));
+ lastFresh={items,log,good:log.filter(a=>!a.error).length,total:log.length,at:new Date().toISOString()};
+ freshText();if(open&&!$('modal').open)showFresh()
+}
+function showFresh(){
+ const z=lastFresh;
+ pop('<div class="kicker">Early signals</div><h2>Newly seen in public feeds</h2><p>Possible leads outside this verified set. This samples today and recent calendar days. Deposit and index dates can differ from publication time. Only open this list for discovery, then check the source. No guarantee of five-minute coverage.</p><p>Last checked '+esc(z.at)+'</p><div class="links">'+z.log.map(l=>link(l.url,l.name+' · '+(l.error?'unavailable':l.n))).join('')+'</div><p>Up to 45 Europe PMC records, 40 each from OpenAlex and Crossref, 20 arXiv records via DataCite, plus the first page of bioRxiv’s daily feed. Terms must match at least half the topic and one extra question concept if present.</p>'+z.items.map(v=>'<div class="sourceRow">'+link(doiURL(v.id),v.title)+'<p>'+esc(v.name+' · '+v.label+' '+v.date)+'</p></div>').join('')+(z.items.length?'':'<p>No additional leads found in this sample.</p>')+'<button class="btn" id="poll">Check again</button>');
+ $('poll').onclick=()=>{close();recent(db,true)}
+}
+$('fresh').onclick=()=>{if(lastFresh)showFresh();else recent(db,true)};
+$('auto').onchange=()=>{clearInterval(timer);if($('auto').checked){recent(db,false);timer=setInterval(()=>{if(!controller)recent(db,false)},300000)}};
+async function licenses(){
+ const text=async k=>esc(new TextDecoder().decode(await unpack(k)));
+ pop('<h2>Local components</h2><p>'+link('https://huggingface.co/Xenova/all-MiniLM-L6-v2','MiniLM quantized ONNX weights and vocabulary')+' · Apache 2.0. The custom WordPiece tokenizer and mean pooling use ONNX Runtime Web 1.17.3. PDF.js 6.5.438 reads text on this device.</p>'+ (await Promise.all(['apache','mit','third','pdfLicense'].map(async k=>'<details><summary>'+k+'</summary><pre style="white-space:pre-wrap">'+await text(k)+'</pre></details>'))).join(''))
+}
+$('licenses').onclick=licenses;
+
+
+
+function semanticMap(r,near){
+ if(!near.length)return '';
+ let eg=near.slice(0,5);
+ return '<div class="shade"><p>No direct citation links in this set. Explore similar papers instead.</p><svg viewBox="0 0 400 220" width="100%" font-size="12" fill="#184941" text-anchor="middle">'+eg.map(({v},i)=>{
+ const a=i*2*Math.PI/eg.length-1.57,x=200+Math.cos(a)*143,y=110+Math.sin(a)*85;
+ return '<path d="M200 110L'+x+' '+y+'" stroke-dasharray="4 3" stroke="#609787"/><g class="jumpNode" tabindex="0" role="button" data-node="'+db.verified.indexOf(v)+'"><title>'+esc(v.title)+'</title><rect x="'+(x-48)+'" y="'+(y-15)+'" width="96" height="30" rx="10" fill="#fff" stroke="#a0bdb3"/><text x="'+x+'" y="'+(y+4)+'">'+esc(v.author.split(' ').at(-1).slice(0,12))+'</text></g>'
+ }).join('')+'<rect x="150" y="92" width="100" height="36" fill="#136758" rx="10"/><text x="200" y="114" fill="#fff">'+esc(r.author.split(' ').at(-1).slice(0,13))+'</text></svg></div>'
+}
+function remoteLinks(r){
+ if(!r.refs?.length)return '';
+ return '<h3>References outside this search</h3><p>Earlier work listed by Crossref. These leads have not passed this run’s screening.</p>'+(r.more?r.more.map(v=>'<div class="sourceRow">'+link(doiURL(v.doi),v.title)+' <span class="caption">'+esc(v.year)+'</span></div>').join('')||'<p>No further titles available.</p>':'<p>Looking up additional titles…</p>')
+}
+async function expandRefs(r,D){
+ if(!r.refs?.length||r.more||r.loadingMore)return;
+ const known=new Set(D.verified.map(key));
+ const ids=r.refs.filter(d=>!known.has(d)).slice(0,18);if(!ids.length){r.more=[];return}
+ r.loadingMore=true;
+ try{
+ const url='https://api.openalex.org/works?'+new URLSearchParams({filter:'doi:'+ids.join('|'),per_page:18,select:'doi,title,publication_year,is_retracted'});
+ const res=await fetch(url,{signal:AbortSignal.timeout(12000),credentials:'omit'});
+ r.more=(await res.json()).results.filter(o=>o.title&&!o.is_retracted&&ids.includes(doi(o.doi))).map(o=>({title:strip(o.title),doi:doi(o.doi),year:o.publication_year})).sort((a,b)=>coverage(D.x.all,new Set(tokenize(b.title,false)))-coverage(D.x.all,new Set(tokenize(a.title,false)))).slice(0,7)
+ }catch{r.more=[]}
+ r.loadingMore=false;
+ if(db===D&&active===r&&$('outside'))$('outside').innerHTML=remoteLinks(r)
+}
+
+
+
+// Only break an exact, short sentence around an explicit predicate.
+// Missing context, negations and multi-clause passages stay as prose.
+function relationDiagram(sentence,x){
+ if(!sentence||sentence.length>250||/(\b(not|no|without|never|neither|cannot|wasn't|possibly|could|may|might|but|probably|unlikely|unless|however|although|whereas|et al|despite)\b|[;?])/i.test(sentence))return '';
+ const m=sentence.match(/^(.{5,98}?)\s+((?:(?:is|was|are|were|can)\s+)?(?:significantly\s+|strongly\s+|directly\s+)?(?:increase[sd]?|decrease[sd]?|promote[sd]?|reduce[sd]?|inhibit(?:ed|s)?|drive[sn]?|stabili[sz]e[sd]?|suppress(?:es|ed)?|enhance[sd]?|lead[s]? to|depend[s]? on|correlate[sd]? with|associated with|related to|limited to|bounded by|implies|improve[sd]?|prove[sd]? that|show[s]? that|found that|reveal[sed]* that|demonstrate[sd]? that)(?: by)?)\s+(.{5,120})$/i);
+ if(!m||m[1].includes(',')||/^(we|our study|these results|they|it|this|here|thus)\b/i.test(m[1]))return '';
+ const sym=/reduc|inhibit|suppress|decreas/i.test(m[2])?'↘':/increas|promot|enhanc|improv/i.test(m[2])?'↗':'→';
+ return '<div class="rel"><div>'+inlineHighlight(m[1],x)+'</div><b><i>'+sym+'</i>'+esc(m[2])+'</b><div>'+inlineHighlight(m[3],x)+'</div></div>'
+}
+
+
+
+function reportedContrast(text,x){
+ if(!text||text.length>410||/\b(not|no|never|neither|unclear|fail\w*|possibly|cannot|might|unlikely|could|may|unless|without)\b/i.test(text))return '';
+ let pattern=text.match(/^(Unlike [^,]{15,210},)\s+(.{16,190})$/i)||text.match(/^(.{16,220}?(?:,|;| ))\s*((?:but|whereas|while|and then|followed by|before|in contrast|then)\s.{10,210})$/i);
+ if(!pattern)return '';
+ const direction=t=>{
+ const down=/\b(decreas\w*|suppress\w*|reduc\w*|weaken\w*|declin\w*|inhibit\w*|dissolv\w*|degrad\w*)\b/i.test(t),up=/\b(increased|increases|enhanc\w*|promot\w*|stronger|improv\w*)\b/i.test(t);
+ return down===up?'':up?'up':'down'
+ };
+ const a=direction(pattern[1]),b=direction(pattern[2]);if(!a||!b||a===b)return '';
+ return '<div class="duo">'+[1,2].map(i=>'<div class="finding '+(i===1?a:b)+'"><svg width="44" height="33" viewBox="0 0 44 33" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" '+((i===1?a:b)==='down'?'transform="translate(0 33) scale(1 -1)"':'')+'><path d="M6 27L35 6M21 6H35V19"/></g></svg><div>'+inlineHighlight(pattern[i],x)+'</div></div>').join('')+'</div>'
+}
+
+
+
+let feedback=stored('sg-feedback');
+function pilot(r){
+ const target=r||active,idx=target?subset.indexOf(target):-1;
+ pop('<div class="kicker">Pilot feedback</div><h2>Would you read this paper?</h2>'+(target?'<p>'+esc(target.title)+'</p><p>'+esc(target.doi)+' · '+score(target)+'</p><form id="rateForm"><label>Reading decision<select name="decision"><option>Read now</option><option>Save for later</option><option>Already know this study</option><option>Skip</option><option>Unsure</option></select></label><label>What should we check?<select name="issue"><option>No issue noticed</option><option>Question mismatch</option><option>Misleading passage</option><option>Incorrect visual</option><option>Wrong paper or version</option><option>Missing foundational study</option><option>Missing new paper</option><option>Other</option></select></label><label>Note or missing DOI (optional)<textarea rows="3" maxlength="1000" name="note"></textarea></label><label class="row"><input type="checkbox" name="share">Include the search terms and question in this entry</label><button class="btn primary">Save feedback locally</button></form>':'<p>Select a paper first. You can also review or download feedback you saved earlier.</p>')+'<p>Feedback stays in this browser. To share, download the file, review it and send it yourself. The file contains paper identifiers, ranking settings, decisions, issues and notes. Avoid confidential information.</p><div id="history"></div>');
+ const history=()=>{$('history').innerHTML='<div class="row"><b>'+feedback.length+' entries</b>'+(feedback.length?btn('exportFeedback','Download JSON ↓'):'')+'</div>'+feedback.map((a,i)=>'<div class="sourceRow">'+esc(a.doi)+' · '+esc(a.decision)+' · '+esc(a.issue)+'<p>'+esc(a.note)+'</p><button class="link" data-remove="'+i+'">Remove</button></div>').join('')};
+ history();
+ if(target)$('rateForm').onsubmit=e=>{
+ e.preventDefault();const data=new FormData(e.target);
+ feedback.unshift({doi:target.doi,rank:idx>=0?idx+1:null,order:$('sort').value,collection:tab,profile:$('profile').value,score:pct(target.score),source:target.full?.main?'body + abstract':'abstract',selectedPanel:section,decision:data.get('decision'),issue:data.get('issue'),note:data.get('note'),...(data.has('share')?{keywords:db.x.k,question:db.x.q}:{})});
+ persist('sg-feedback',feedback);history();e.target.innerHTML='<p>Saved on this device.</p>'
+ };
+ $('history').onclick=e=>{e.stopPropagation();if(e.target.dataset.remove!==undefined){feedback.splice(+e.target.dataset.remove,1);persist('sg-feedback',feedback);history()}
+ if(e.target.dataset.action==='exportFeedback'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(feedback,null,2)],{type:'application/json'}));a.download='Search-Guru-feedback.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}}
+}
+$('feedback').onclick=()=>pilot();
+document.addEventListener('click',e=>{if(e.target.closest('#ratePaper'))pilot(active)});
+
+</script></body></html>
