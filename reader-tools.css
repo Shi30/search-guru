@@ -11,4 +11,51 @@
 @media(max-width:1000px){#scopeFields{grid-template-columns:1fr 1fr}#scopeFields label:nth-of-type(7){min-width:0}}
 @media(max-width:760px){.proofPair{display:block}#modal.compareMode{padding:20px 15px}#scopeFields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}#form #scopeFields label:is(:first-child,:nth-child(2),:nth-child(n+5)),.applyRow{grid-column:1/-1}#form #scopeFields input{font-size:16px}#refine summary{font-size:13px}#scopeFields p{font-size:12px}}
 @media(max-width:450px){nav .beta{display:none}nav .logo{font-size:21px}nav .navitem{font-size:12px}nav{gap:10px}.logo svg{width:21px}}
-
+/* Comparison matrix */
+:root{--ev-rule:#dce6e2}
+#modal.compareMode{max-width:1180px;width:min(1180px,96vw);max-height:93dvh;background:white;color:#193834;border-radius:16px;overflow-y:auto}
+.compareMode #close{position:sticky;top:0;float:right;z-index:3;background:white;border:1px solid #d9e6e1;border-radius:50%;width:34px;height:34px;line-height:1}
+.evWrap{font:14px/1.44 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+.evWrap h2{margin:6px 42px 10px 0;font-size:clamp(21px,2.2vw,30px);line-height:1.2}
+.evPicker,.evLegend,.evGroup,.evMeta,.evFindings{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.evWrap button,.evWrap summary{cursor:pointer}
+.evPicker{margin:10px 0 15px;color:#4e6560;font-size:13px}
+.evPicker button[data-pick]{border:1px solid #cadbd4;border-radius:6px;padding:4px 9px;background:white;color:#48625a;font-size:13px}
+.evPicker button[aria-pressed=true]{background:#185f52;color:white;border-color:#185f52}
+.evPicker button:disabled{opacity:.85;cursor:default}
+.evWrap button.link{font-size:13px;text-align:left;padding:1px 2px;line-height:1.45}
+.evBrief{padding:17px 21px;background:#eef7f3;border:1px solid #d3e8df;border-radius:10px}
+.evBrief h3{font:normal 22px/1.25 Georgia,serif;letter-spacing:-.2px;margin:6px 0;color:#0c463b}
+.evWrap p{font:14px/1.5 "Segoe UI",Arial,sans-serif;margin:5px 0}
+.evLegend{gap:7px 18px;margin-top:12px}
+.evGroup,.evMeta{font-size:13px;color:#425c55}
+.evDot{width:8px;height:8px;border-radius:50%;background:var(--tone,#637571)}
+.evType{display:inline-block;background:var(--tint,#eff2f4);color:var(--tone,#53645f);font-size:12px;font-weight:600;padding:2px 7px;border-radius:5px;margin-top:6px}
+.evResult{--tone:#10694e;--tint:#ddf3e8}.evQualified{--tone:#89530b;--tint:#fff1d5}.evModulation,.evModel{--tone:#36568c;--tint:#e8effb}.evReview{--tone:#6b5788;--tint:#f1ecfa}
+.evMeta{padding:10px 0;gap:6px 12px}.evMeta button{margin-left:auto}
+.evFindings{align-items:flex-start;gap:6px;margin-bottom:12px}
+.evFold{flex:1 1 230px;border:1px solid #d9e5df;border-radius:8px;background:#fff}
+.evFold[open]{order:3;flex-basis:100%;padding:0 12px 12px}
+.evFold summary,.evHelp summary{font-size:14px;padding:10px;color:#144e43;font-weight:600}
+.evFold summary span{float:right;color:#526a64;font-size:13px;font-weight:400}
+.evHead,.evRow{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,2.35fr) minmax(0,1.7fr);column-gap:16px}
+.evHead{background:#f1f5f4;font-size:12px;font-weight:650;letter-spacing:.02em;padding:10px 12px;border-radius:6px}
+.evRow{padding:13px 12px 11px;border-bottom:1px solid var(--ev-rule);align-items:start;row-gap:4px}
+.evRow small{display:block;color:#506861;font-size:12px;margin:3px 0}
+.evPaper button{font-weight:650}
+.evLimit{font-size:13px;color:#4b5e5a}
+.evSource{grid-column:1/-1}
+.evSource summary{color:#166453;padding:3px 0;font-size:13px;font-weight:600}
+.evSource[open] summary{margin-bottom:6px}
+.evSource a,.evHelp{font-size:13px}
+.evHelp{margin-top:14px}
+.evWrap summary:focus-visible,.evWrap button:focus-visible{outline:2px solid #ae6800;outline-offset:2px}
+@media(max-width:800px){
+ #modal.compareMode{padding:16px 13px}
+ .evBrief{padding:13px}.evBrief h3{font-size:19px}
+ .evHead{display:none}.evRow{grid-template-columns:1.1fr 1fr;padding:13px 2px;gap:8px 14px}
+ .evFinding,.evLimit{grid-column:1/-1}
+ .evLimit:before{content:"Check · ";color:#73531c;font-weight:600}
+ .evFold{flex-basis:100%}.evFold[open]{order:initial}
+ .evMeta button{margin-left:0}.evLegend{gap:5px 13px}
+}

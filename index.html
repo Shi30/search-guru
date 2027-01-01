@@ -231,7 +231,7 @@ body:has(#workspace:not([hidden])) #intro>* ,body.working #intro>*,body.working 
 @media(max-width:380px){nav .logo{font-size:20px}nav .beta{display:none}}
 @media(min-width:651px){#mobileTracks{display:none}}@media(min-width:651px) and (max-width:760px){#intro svg{display:none}}
 
-</style><link rel="stylesheet" href="reader-tools.css?v=44c49a9bcd"></head>
+</style><link rel="stylesheet" href="reader-tools.css?v=cb5a2eb5a1"></head>
 <body>
 <header><nav class="wrap">
 <button id="brand" class="logo" aria-label="Search Guru home"><svg width="34" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M2 23l15 9 16-9M2 16l15 9 16-9" stroke="#087660" stroke-width="3" stroke-linejoin="round"/><path fill="#125a50" d="M1 10L17 1l16 9-16 9z"/><circle cx="27" cy="6" r="5" fill="#d99a48" stroke="white" stroke-width="2"/></svg>Search Guru <small class="beta">Beta</small></button>
@@ -294,6 +294,7 @@ function doi(s){let d=String(s||'').toLowerCase().trim().replace(/^https?:\/\/(d
 const doiURL=d=>'https://doi.org/'+enc(d).replace(/%2F/g,'/'),pubURL=i=>'https://pubmed.ncbi.nlm.nih.gov/'+enc(i)+'/',bioURL=d=>'https://api.biorxiv.org/details/biorxiv/'+enc(d).replace(/%2F/g,'/');
 const uniq=a=>[...new Set(a.filter(Boolean))];
 const dict={
+ lea:['late embryogenesis abundant','LEA proteins','LEA protein','LEA','LEAs'],
  idp:['intrinsically disordered proteins','intrinsically disordered protein','intrinsically disordered regions','intrinsically disordered region','intrinsically disordered','disordered proteins','disordered protein','low complexity domain','IDP','IDPs','IDR','IDRs'],
  llps:['liquid liquid phase separation','liquid liquid phase separated','phase separation','phase separating','phase separated','LLPS','coacervation','coacervates','condensates','condensation','phase behavior','condensate'],
  salt:['salt','salts','ionic strength','sodium chloride','NaCl','salinity'],
@@ -311,11 +312,13 @@ stops.delete('mechanism');
 function stem(t){return t.length>4&&!/(ss|is|us|ics|ies)$/.test(t)?t.replace(/s$/,''):t}
 function tokenize(s,filter=true){
  let v=' '+norm(s)+' ';
+ if(!filter&&/\b(?:[a-z]{0,4}lea\d+[a-z]?|lea_\d+)\b/i.test(s))v+='lea ';
  for(const [a,b] of aliases)if(v.includes(' '+a+' '))v=v.replaceAll(' '+a+' ',' '+b.replaceAll(' ','_')+' ');
  return uniq(v.trim().split(/\s+/).filter(t=>t&&(!filter||!stops.has(t))).map(t=>stem(t.replaceAll('_',' '))))
 }
 function queryOf(k,q){
- let topic=tokenize(k),ask=tokenize(q).filter(t=>!topic.includes(t));
+ const terms=s=>tokenize(s).filter(t=>!/^undergo(es|ing|ne)?$|^underwent$/.test(t));
+ let topic=terms(k),ask=terms(q).filter(t=>!topic.includes(t));
  if(!topic.length)topic=tokenize(k,false);
  return {k,q,topic,ask,all:uniq([...topic,...ask])}
 }
@@ -633,6 +636,16 @@ function xmlDoc(r,raw){
  const text=p.textContent.replace(/\s+/g,' ').trim();if(text.length<60)continue;
  chunks.push({text,h:h.trim().slice(0,125),anchor:parent?.getAttribute('id')||''})
  }
+ // Keep captions separate from article paragraphs. Only attach them after identity checks.
+ chunks.figures=[];
+ for(const fig of xml.querySelectorAll('article > body fig,article > floats-group fig')){
+  const name=fig.querySelector('label')?.textContent?.trim();
+  if(!name)continue;
+  for(const p of fig.querySelectorAll('caption p')){
+   const text=p.textContent.replace(/\s+/g,' ').trim();
+   if(text.length>=30)chunks.figures.push({text,h:name,anchor:fig.getAttribute('id')||''});
+  }
+ }
  return chunks
 }
 function titleScore(a,b){
@@ -699,7 +712,7 @@ async function getBody(r,file){
  }
  if(r.pmc&&/^PMC\d+$/.test(r.pmc)){
  try{
- const raw=new TextDecoder().decode(await bytesFrom('https://www.ebi.ac.uk/europepmc/webservices/rest/'+r.pmc+'/fullTextXML',65000));
+ const raw=new TextDecoder().decode(await bytesFrom('https://www.ebi.ac.uk/europepmc/webservices/rest/'+r.pmc+'/fullTextXML',15000));
  const chunks=xmlDoc(r,raw);
  if(chunks.length>2)return {chunks,source:'Europe PMC',url:'https://pmc.ncbi.nlm.nih.gov/articles/'+r.pmc+'/'}
  }catch(err){/* The alternate archive is checked against the same DOI and title. */}
@@ -879,7 +892,7 @@ function audit(stage='sources'){
  $('lookup').oninput=find;find()
 }
 function choice(){
- pop('<h2>Try a question</h2>'+[['IDPs','How does salt concentration affect IDP phase separation?'],['IDPs','Do folded domains reverse the salt dependence of hnRNPA1 phase separation compared with its isolated low-complexity domain?'],['Graph coloring','How does maximum degree affect the chromatic number?'],['Solar cells','How does humidity affect perovskite stability?'],['FUS','Does salt affect FUS phase separation?'],['Machine learning','How does pruning affect inference latency?']].map(([k,q])=>'<button class="neighbor" data-example="'+esc(k)+'" data-question="'+esc(q)+'">'+esc(q.includes('folded domains')?'Specific IDP question':k)+'<span>'+esc(q)+'</span></button>').join('')+'<p>Choose an example to fill the form, then search to run it live.</p>')
+ pop('<h2>Try a question</h2>'+[['LEA proteins','Which LEA proteins undergo LLPS?'],['IDPs','How does salt concentration affect IDP phase separation?'],['IDPs','Do folded domains reverse the salt dependence of hnRNPA1 phase separation compared with its isolated low-complexity domain?'],['Graph coloring','How does maximum degree affect the chromatic number?'],['Solar cells','How does humidity affect perovskite stability?'],['FUS','Does salt affect FUS phase separation?'],['Machine learning','How does pruning affect inference latency?']].map(([k,q])=>'<button class="neighbor" data-example="'+esc(k)+'" data-question="'+esc(q)+'">'+esc(q.includes('folded domains')?'Specific IDP question':k)+'<span>'+esc(q)+'</span></button>').join('')+'<p>Choose an example to fill the form, then search to run it live.</p>')
 }
 function saveCSV(auditAll){
  const h=['Rank','Title','First author','Year','Venue','Type','Identifier','DOI','Resolution','Score /100','Profile',...dims,'Matched','Missing','Citation count','Count source','Prior DOI','Linked version','Registry','Abstract extract','Reading note','Scope check','Study cues','Potential caveat','Reference DOIs in this run','Acquisition channels','Query','Question','Time UTC','Indexed date','Additional contrast','Full text source','Body passage','Location','Possible limit in body','Full text URL','Match category','Matched author','Publisher','Publishing family','Journal title','Availability','Copy URL','Search filters'];
@@ -1016,6 +1029,11 @@ function anchors(x){
  return uniq((x.k+' '+x.q).match(/[a-zA-Z0-9]+/g)?.filter(w=>/[0-9]/.test(w)||/^[A-Z]{2,}s?$/.test(w)).flatMap(w=>tokenize(w)).filter(w=>x.all.includes(w)&&!['idp','llps','salt'].includes(w))||[])
 }
 function closeMatch(r,x){
+ if(x.all.includes('lea')&&x.all.includes('llps')){
+  const joint=[r.title,...r.lines.map(l=>l.text)].some(s=>/\b(?:late[ -]embryogenesis[ -]abundant|[a-z]{0,4}lea\d+\w*|lea(?:ps?|s)?)\b/i.test(s)&&/\b(?:llps|liquid[– -]liquid phase separ\w*|condensates?|phase separat\w*)\b/i.test(s)&&!(/\b(lipid|membrane|bilayer|liposome)s?\b/i.test(s)&&!/\b(llps|liquid[– -]liquid|condensates?)\b/i.test(s)));
+  if(!joint)return false;
+ }
+
  const required=anchors(x),ok=t=>r.matched.includes(t);
  return x.browse||required.every(ok)&&(r.topicOnly||r.values[1]>=.75)&&(r.values[0]===1||required.length>0&&r.bridge&&r.sim>=.51&&x.topic.length===1&&x.ask.includes(required[0]))
 }
@@ -1024,7 +1042,7 @@ function showMatches(rows,x){
  const msg=n?n+' close '+(n===1?'match':'matches')+' in this search':bad||unresolved?'No close match confirmed · partial search':'No close match found in this search';
  const summary=n?(x.ask.length?'Scores reflect text similarity. Check the source passage before citing.':'Topic search · Add a question to narrow the list or change the sort order below.'):'This does not show that the question is unsolved. Try a synonym or remove one condition.';
  const names=anchors(x);
- $('matchState').innerHTML='<div><strong>'+msg+'</strong> '+(rel?'<button type="button" class="link" id="switchSet">'+(tab==='Related'?'Back to close matches':'See '+rel+' related papers →')+'</button>':'')+'</div><div>'+summary+'</div>'+(bad||unresolved?'<div class="warn">'+bad+' index requests failed · '+unresolved+' paper checks incomplete. Retry for better coverage.</div>':'')+'<details><summary>How were these chosen?</summary>We check publication details, then look for all topic concepts'+(x.ask.length?' and at least 75% of the question terms':'')+' in each title and abstract combined. '+(names.length?'Required terms include <b>'+esc(names.join(', '))+'</b>. A named subject with strong semantic similarity can also qualify for a single-term topic. ':'')+'Some terms are grouped as synonyms. Wording can miss details like direction, units or comparisons. A match does not prove the paper answers your question or passed peer review. Other tabs show the wider set. Counts here cover all years.</details>';
+ $('matchState').innerHTML='<div><strong>'+msg+'</strong> '+(rel?'<button type="button" class="link" id="switchSet">'+(tab==='Related'?'Back to close matches':'See '+rel+' related papers →')+'</button>':'')+'</div><div>'+summary+'</div>'+(bad||unresolved?'<div class="warn">'+bad+' index requests failed · '+unresolved+' paper checks incomplete. Retry for better coverage.</div>':'')+'<details><summary>How were these chosen?</summary>We check publication details, then look for all topic concepts'+(x.ask.length?' and at least 75% of the question terms':'')+' in each title and abstract combined. '+(names.length?'Required terms include <b>'+esc(names.join(', '))+'</b>. A named subject with strong semantic similarity can also qualify for a single-term topic. ':'')+''+(x.all.includes('lea')&&x.all.includes('llps')?'For LEA and LLPS we also look for the family and phase separation or condensates together in the title or one abstract sentence. Lipid phase changes alone stay in Related. ':'')+'Some terms are grouped as synonyms. Wording can miss details like direction, units or comparisons. A match does not prove the paper answers your question or passed peer review. Other tabs show the wider set. Counts here cover all years.</details>';
  const absent=names.filter(t=>!rows.some(r=>r.matched.includes(t)));
  if(!n&&rows.length&&absent.length)$('matchState').insertAdjacentHTML('afterbegin','<div class="warn">Unmatched terms across the checked papers · '+esc(absent.join(', '))+'</div>');
  const limited=uniq(db.log.filter(z=>z.error?.includes('429')).map(z=>new URL(z.url).hostname));
@@ -1041,7 +1059,7 @@ function commonConcepts(rows,x){
  const query=new Set(x.all);
  const redundant=new Set(x.all.flatMap(t=>[t,...choices(t)]).flatMap(t=>norm(t).split(' ').map(stem)));
  for(const t of 'general moreover indicate poorly understood conditions largely important improved here presented recently according propose specific behavior results approaches furthermore thus'.split(' '))ignored.add(stem(t));
- const labels={idp:'Disordered proteins & regions',salt:'Salt / ionic strength',llps:'Phase separation / condensates',rna:'RNA',dna:'DNA',fus:'FUS',reentrant:'Reentrant behavior'};
+ const labels={lea:'Late embryogenesis abundant proteins',idp:'Disordered proteins & regions',salt:'Salt / ionic strength',llps:'Phase separation / condensates',rna:'RNA',dna:'DNA',fus:'FUS',reentrant:'Reentrant behavior'};
  const add=(term,label,i,line,priority,title,isQuery)=>{
   let g=groups.get(term);
   if(!g){g={term,label,isQuery,hits:new Map(),inTitle:0,near:0};groups.set(term,g)}
@@ -1223,22 +1241,11 @@ function refreshPanel(r,D){
  syncCount()
 }
 function syncCount(){
+ if($('modal').open&&$('proofRefresh'))updateProofStatus();
  if(!$('bodyCount')||!db)return;
  const tr=list.slice(0,10);$('bodyCount').textContent=tr.length?tr.filter(r=>r.full?.main).length+' of '+tr.length+' with body evidence'+(tr.some(r=>r.reading)?' · checking…':''):''
 }
-function compareThree(){
- const options=subset.slice(0,Math.max(3,Math.min(14,subset.length))),picked=options.slice(0,1);
- while(picked.length<3&&picked.length<options.length){
- let utility=r=>r.score+(r.full?.main?5:0)+(picked.some(a=>kinds(a)[0]===kinds(r)[0])?0:6)-Math.max(...picked.map(v=>v.embedding&&r.embedding?cos(v.embedding,r.embedding)*14:0));
- picked.push(options.filter(r=>!picked.includes(r)).sort((a,b)=>utility(b)-utility(a))[0])
- }
- if(!picked.length)return;
- pop('<div class="kicker">Reading plan</div><h2>Where to start reading</h2><p>'+esc(db.x.q)+'</p><div class="tri">'+picked.map((r,i)=>{
- const note=explain(r,db.x);
- return '<div class="sourceRow"><div class="kicker">'+(i?'Another perspective':'First in your current sort')+' · #'+(subset.indexOf(r)+1)+'</div><h3>'+esc(r.title)+'</h3><p>'+meta(r)+'</p><div class="tag">'+esc(note.method)+'</div><p>“'+esc(r.full?.main?.s||note.outcome)+'”</p><p><b>Check</b> · '+esc(note.limit)+'</p><button class="link" data-ref="'+db.verified.indexOf(r)+'">'+bodyLabel(r)+' →</button></div>'
- }).join('')+'</div><p>First pick follows your sort. From the first 14 results, each next pick adds 5 points for a matched body passage and 6 for a new study cue, then subtracts up to 14 for semantic overlap. This does not change the ranking.</p>')
- $('modal').classList.add('wide')
-}
+function compareThree(){comparisonView(3)}
 $('modal').addEventListener('close',()=>$('modal').classList.remove('wide'));
 document.addEventListener('change',e=>{if(e.target.id==='localDoc'&&e.target.files[0]&&active)inspectText(active,db,e.target.files[0])});
 document.addEventListener('click',e=>{
@@ -1377,4 +1384,4 @@ function pilot(r){
 $('feedback').onclick=()=>pilot();
 document.addEventListener('click',e=>{if(e.target.closest('#ratePaper'))pilot(active)});
 
-</script><script src="screening.js?v=389c2f094d"></script><script src="evidence.js?v=b93395c000"></script></body></html>
+</script><script src="screening.js?v=389c2f094d"></script><script src="evidence.js?v=3821915721"></script></body></html>
