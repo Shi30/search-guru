@@ -12,24 +12,23 @@ Expand **Author, years, journal & access**. Try *phase separation* with author *
 
 Open **Compare evidence** to compare up to ten papers in your current list. **Compare three papers** starts with the first three. Toggle the numbered buttons to focus on a subset. Open **Evidence** under a row to see the exact passages and publication links. Refresh when new article text is ready.
 
-The matrix separates the study, system or method, observation and interpretation check. Descriptions come from the available text. Categories describe wording and study context, not a quality score. The comparison quotes selected sentences for general searches and uses source-dependent paraphrase rules for recognized LEA patterns. These rules never add papers or set their rank. Checks in the final column can be reading advice rather than limitations reported by the authors.
+The same comparison logic runs for every topic. Each row shows a sentence from the available text and flags interpretation issues such as a partial match, a model prediction or review evidence. Labels are automated reading aids. A single sentence may omit important details or describe background. Inspect the supporting passages before drawing conclusions.
 
-Direction matching compares a factor and an outcome in the same sentence. Reviews, identical passages and many uncertain or cited claims are excluded. Differing methods or conditions can still make matches misleading. Zero pairs means no comparable wording was detected. **Questions raised** shows the authors' own wording, which may describe the motivation for a study or an issue answered elsewhere.
+Direction matching looks for a factor and outcome in the same sentence, and skips reviews, identical passages and many uncertain or cited claims. Different conditions can make apparent disagreement misleading. Zero pairs means no comparable wording was detected. Questions raised by authors may have been answered elsewhere or later in the same paper.
 
-## Reproduce the LEA check
+## Cross-field pilot
 
-Use **More examples → Which LEA proteins undergo LLPS?** or enter **LEA proteins** with that question. The search also recognizes late embryogenesis abundant proteins. A close match needs phase separation or condensate wording near the protein family in the title or a single abstract sentence. Papers mentioning the two separately can be found in Related. Coverage and ordering vary with live indexes and filters.
+We tested the comparison on ten indexed abstracts per topic. All 50 highlighted sentences and 60 supporting passages could be traced to their corresponding indexed abstracts. This checks extraction fidelity only. It does not measure ranking quality, scientific accuracy or coverage. No directional pairs were identified in this sample. Separate synthetic examples exercise matching, opposite directions, negation and uncertainty. Real agreements or conflicts can be missed.
 
-| Source checked | What to look for |
+For a manual spot check, compare the selected evidence against the following sources. Live rankings vary. The site does not use these records as preset search results.
+
+| Topic and source | Detail to check |
 | --- | --- |
-| [Belott et al., Fig. 5](https://pmc.ncbi.nlm.nih.gov/articles/PMC7959570/) | AfrLEA6. Loss of both SMP repeats and removal of one repeat gave different outcomes. |
-| [Janis et al., Fig. 9](https://pmc.ncbi.nlm.nih.gov/articles/PMC8946055/#biomolecules-12-00425-f009) | AfLEA1 during drying in vitro. RNA shifted onset. LLPS was also observed without RNA at severe dehydration. |
-| [Ginsawaeng et al., Figs. 2 and 5 and abstract](https://www.mdpi.com/2218-273X/11/12/1770) | Distinguish hydration-sensitive LEA9 condensates in seeds from liquid-like dimer droplets in a leaf assay. The abstract qualifies the LLPS interpretation. |
-| [Wu et al., indexed abstract](https://pubmed.ncbi.nlm.nih.gov/40543224/) | Short peptides modulated LLPS in mixtures. This alone does not demonstrate self-separation of an intact protein. |
-| [Pantelić et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC8998581/) | An in silico study proposes condensate formation. Treat this as a prediction. |
-| [Hernández-Sánchez et al.](https://doi.org/10.1093/jxb/erac293) | A review provides context and should not count as independent replication. |
-
-These references document a test case. They do not supply data to live searches. The reader can only show figure details when it retrieves the corresponding passages.
+| [Pollination and crop yield](https://www.mdpi.com/2071-1050/13/17/9612) | Separate the effects of intercropping from a claim that pollinator diversity alone caused higher yield. |
+| [Humidity and solar cells](https://doi.org/10.1007/s12598-020-01595-y) | Check the specific interfacial layer, humidity conditions and time to 80% of initial efficiency. |
+| [Graph coloring](https://dmtcs.episciences.org/en/articles/3450) | The bound concerns acyclic coloring and requires maximum degree of at least five. |
+| [Retrieval practice](https://pubmed.ncbi.nlm.nih.gov/17576148/) | Distinguish delaying the first test from changing the spacing of subsequent tests. Check the retention interval. |
+| [Stellar activity and transit depth](https://doi.org/10.3847/1538-3881/ad09bd) | Separate individual observations from the population analysis. A nonsignificant correlation does not rule out an effect. |
 
 Access badges report what the indexes list. A free copy may be a manuscript or preprint. Some open articles block automatic retrieval. A subscription warning means a library login may be useful. If you have lawful access to a PDF, attach it in **Read** to analyze it locally.
 
@@ -41,7 +40,11 @@ For accessible articles with a PMC identifier, the reader tries Europe PMC and t
 
 ## Privacy
 
-Search terms, filter values and paper identifiers go to external scholarly services. Use public research questions. Bookmarks, tracked searches and pilot feedback stay in this browser unless you export them. The model and PDF reader run locally. See **Coverage & privacy** and **Model & licenses** in the app footer.
+There is no shared search history. Results, bookmarks and tracked searches live in the open tab. Reloading, closing the tab or choosing **Clear session** clears the current state. Clear the session before handing someone your device. Previous downloads and older versions' site data may remain on your device. Clear old site data through browser settings if needed.
+
+Search terms, filter values and paper identifiers go to external scholarly services. Use public research questions. The model and PDF reader run locally. See **Coverage & privacy** and **Model & licenses** in the footer.
+
+**Give feedback** sends the name, email and message you enter via [Web3Forms](https://web3forms.com/privacy) to Shivam Pandit. Search Guru does not attach queries, results or files. Leave confidential information out of the message. Regular dashboard submissions are set to expire after seven days. Email copies remain in the recipient's inbox.
 
 ## Maintaining this project
 
@@ -55,4 +58,4 @@ GitHub Pages publishes the root of the main branch. The site is plain HTML, Java
 | [reader-tools.css](reader-tools.css) | White background, filters, access labels, comparison layout and responsive styles |
 | [assets](assets/) | Compressed model, browser runtime, PDF reader and licenses |
 
-Ask testers to send exported feedback privately. Feedback stays on their device until they choose to share it. Keep raw feedback, private queries and PDFs out of this public repository. Track de-identified fixes in Issues if needed.
+When changing a linked script or stylesheet, update its version in index.html to refresh cached files. Keep credentials, private feedback, search histories and PDFs out of the public repository. The Web3Forms submission key is public by design. Monitor spam and form limits in the provider dashboard.
