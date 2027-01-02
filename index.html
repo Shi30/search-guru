@@ -231,6 +231,15 @@ body:has(#workspace:not([hidden])) #intro>* ,body.working #intro>*,body.working 
 @media(max-width:380px){nav .logo{font-size:20px}nav .beta{display:none}}
 @media(min-width:651px){#mobileTracks{display:none}}@media(min-width:651px) and (max-width:760px){#intro svg{display:none}}
 
+#sgActivity{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:19px 0 4px;margin-top:24px;border-top:1px solid var(--line)}
+#sgActivity .sgMeta strong{font-size:15px;color:var(--ink);font-weight:600}
+#sgActivity .sgMeta a{display:block;font-size:13px;color:var(--green);margin-top:3px;text-underline-offset:3px}
+#activityTotals:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);margin:0;min-width:min(100%,455px);text-align:center}
+#activityTotals>div{display:flex;flex-direction:column-reverse;justify-content:end;gap:5px;padding:0 12px}
+#activityTotals>div+div{border-left:1px solid var(--line)}
+#activityTotals dd{margin:0;font:normal 1.75rem/1.1 var(--ser);color:var(--green);font-variant-numeric:tabular-nums}
+#activityTotals dt,#activityNote{font-size:14px;line-height:1.4;color:var(--mute)}
+@media(max-width:730px){#sgActivity .sgMeta{width:100%;display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between}#activityTotals{width:100%}#activityTotals>div{padding:0 4px;justify-content:start}#activityTotals dd{font-size:clamp(1.15rem,5vw,1.6rem)}}
 </style><link rel="stylesheet" href="reader-tools.css?v=63aeb334f3"></head>
 <body>
 <header><nav class="wrap">
@@ -281,6 +290,10 @@ body:has(#workspace:not([hidden])) #intro>* ,body.working #intro>*,body.working 
 <select id="size" aria-label="Results shown"><option value="3">Top 3</option><option value="10" selected>Top 10</option><option value="5">Top 5</option><option value="9999">All results</option></select>
 <button id="export" class="btn">CSV ↓</button></div></div>
 <details id="concepts" hidden></details><div class="results"><div id="list"></div><aside id="detail"></aside></div></section>
+<section id="sgActivity" aria-label="Community activity">
+<div class="sgMeta"><strong>Community activity</strong><a href="https://search-guru-activity-shi30.snappygoldfinch512.chatgpt.site/" target="_blank" rel="noopener noreferrer">How totals work ↗</a></div>
+<dl hidden id="activityTotals"><div><dt>Visits</dt><dd id="activity-visits"></dd></div><div><dt>Searches</dt><dd id="activity-searches"></dd></div><div><dt>Feedback received</dt><dd id="activity-feedback"></dd></div></dl>
+<span id="activityNote">Loading totals…</span></section>
 <footer><div class="titlebar"><span>Developed by Shivam Pandit · Beta</span><div class="row"><button id="mobileTracks" class="link" onclick="tracking()">Tracked searches</button><button class="link" id="feedback">Feedback</button><button class="link" id="licenses">Model &amp; licenses</button><button class="link" id="compare">Other platforms ↗</button><button class="link" id="privacy">Coverage &amp; privacy</button></div></div></footer>
 </main>
 <dialog id="modal"><button id="close" aria-label="Close">×</button><div id="body"></div></dialog>
@@ -789,8 +802,43 @@ function about(){
  const p=db&&!db.x.vector?'Lexical':$('profile').value;
  pop('<div class="kicker">Relevance · '+esc(p)+'</div><h2>How papers earn points</h2><p>Search by topic alone or add a question. We rank up to ten close matches by default. Use the sort menu to see the most cited or most recent papers. Open Shared concepts to check passages side by side. Compare evidence uses the first ten papers in your current view. It flags possible agreement, contrary results and explicit gaps in the available text. Name searches look at listed authors, not lab membership. A year range uses the indexed publication year, which can differ from the first online date. No result establishes absence. Availability labels reflect Europe PMC, OpenAlex or repository records. Subscription possible and Access unknown are not paywall determinations. When a question is omitted, the question points go to topic coverage and the sentence and repetition checks use the topic terms. A score of 100 indicates a match to these rules. It does not measure completeness, scientific quality or agreement with a hypothesis.</p>'+dims.map((n,i)=>'<div class="sourceRow"><b>'+pointsFor(p,db&&!db.x.ask.length)[i]+' points · '+n+'</b><p>'+['Fraction of topic concepts in the title and abstract.','Fraction of additional question concepts in those fields.','Fraction of all concepts in the title.','Largest fraction found in one abstract sentence.','A sentence with finding language covers all additional question terms. When there is only one, it must mention a topic term too.','Fraction of question concepts repeated in two or more abstract sentences.','Similarity of the question and expanded topic to the title and an abstract sentence. A quantized MiniLM model embeds up to 88 tokens on each side. Cosine similarity is clipped to the range 0–1 and multiplied by the points available.'].map(esc)[i]+'</p></div>').join('')+'<h3>Screening and verification</h3><p>Each paper needs a DOI and abstract. At least half the topic concepts and one third of extra question concepts must match, or a non-preprint without a linked version needs model similarity of at least 0.51. The threshold is a prototype choice. The Close matches tab then requires all identified names or numerical labels, at least 75% question coverage and all topic terms. A semantically recovered paper with a required question term can pass for a single missing topic. The other tabs include related reading. Text-only sorting changes points within the same screened pool. Remaining ties use question coverage, sentence coverage and alphabetical DOI.</p><p>Crossref, OpenAlex or DataCite checks the DOI, title, first author, year and publication type or repository. bioRxiv records identified by venue get a posting check. Records may share upstream metadata. Matching cannot certify peer review, detect every duplicate or check scientific conclusions.</p><h3>Evidence selection</h3><p>The article pass is independent of ranking, so accessible papers get no ranking bonus. The reader scans machine-readable paragraphs, then uses embeddings on up to 37 passages chosen by terms, section cues and sampling across the document. It weighs similarity at 69% and the first-pass text score at 31%. Reported results, methods and possible limitations are labeled by sentence cues. No paraphrased answers or generated data points are presented as facts.</p><p>It can miss qualifications or attribute background to the current paper. Inspect the paragraph and publication before citing. Equations, charts, scans and tables need manual reading.</p>')
 }
+// Activity is independent of search and feedback. Never pass a user-supplied value.
+const showActivity=(()=>{
+ const endpoint='https://search-guru-activity-shi30.snappygoldfinch512.chatgpt.site/totals';
+ const live=location.origin==='https://shi30.github.io' && location.pathname==='/search-guru/';
+ const keys=['visits','searches','feedback'];
+ const totals=$('activityTotals'),note=$('activityNote');
+ let last=null;
+ async function update(event){
+  const write=live&&keys.includes(event);
+  const opts={cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'};
+  if(write)Object.assign(opts,{method:'POST',body:event,keepalive:true});
+  try{
+   if(typeof AbortSignal.timeout==='function')opts.signal=AbortSignal.timeout(9000);
+   const response=await fetch(endpoint,opts);
+   if(!response.ok)throw Error();
+   const result=await response.json();
+   if(!keys.every(k=>Number.isSafeInteger(result[k])&&result[k]>=0))throw Error();
+   // A late response should never roll back a newer total.
+   last=keys.map((k,i)=>Math.max(last?.[i]??0,result[k]));
+   keys.forEach((k,i)=>{$('activity-'+k).textContent=last[i].toLocaleString('en-US')});
+   totals.hidden=false;note.hidden=true;
+  }catch{
+   if(write)return update();
+   note.textContent=last?'Showing last available totals.':'Activity totals temporarily unavailable.';
+   note.hidden=false;
+  }
+ }
+ const cleared=location.search==='?cleared';
+ if(cleared)history.replaceState(null,'',location.pathname);
+ function init(){void update(cleared?null:'visits')}
+ if(document.prerendering)document.addEventListener('prerenderingchange',init,{once:true});else init();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.prerendering)void update()});
+ return update;
+})();
+
 function privacy(){
- pop('<h2>What leaves this browser?</h2><p>Filter values and search terms can be sent to Europe PMC, OpenAlex and Crossref. DataCite, bioRxiv and these indexes may receive identifiers. Open manuscripts are requested from Europe PMC and supported publisher or repository domains. The optional recent-feed check sends query terms to public indexes.</p><p>PDF files you attach are processed on this device. This app does not upload them. Avoid confidential queries. Search Guru keeps searches, bookmarks and tracking in memory in this tab. No shared history is published. Clear the session before another person uses your screen. Browser history, network logs and downloads are outside the app. Old versions may have stored records locally. To remove those, clear site data in your browser. Feedback sends your name, email and message through Web3Forms only when you press Send feedback. No query, DOI or PDF is attached automatically.</p><h3>Coverage</h3><p>Capped samples (up to 490 rows in a standard search, or 513 with filters) are searched per run. Some channels emphasize biomedical records. Wider topic searches and preprints via OpenAlex provide cross-disciplinary coverage. The local model is optimized for English. A partial outage can reduce matches. The audit shows requests and excluded records.</p><p>For body analysis, the reader checks the DOI and title of open XML, or the first page of a text PDF for a matching title or DOI plus title overlap. PDF versions may differ. Size limits are 12 MiB for remote documents, 20 MB for local PDFs and 180 pages. Some providers block browser access even when you can read the article in a tab.</p><h3>Recent leads</h3><p>Feed checks are separate from the ranked list. A timer attempts a check every five minutes while enabled on this page. Sleeping devices and browser throttling can delay it. Only already exposed metadata can appear. Run the search again for a fresh verified shortlist.</p><h3>Explore separately</h3><p>Results from these external links are not ingested into the ranking.</p>'+external($('keyword').value,$('question').value))
+ pop('<h2>What leaves this browser?</h2><p>Activity totals count page loads, completed searches and feedback accepted for delivery since January 2027. Repeat actions count. The counter receives an event label only, with no cookies, referrer, identifiers, questions or feedback text supplied by this app. Hosting providers process network requests. Blocking requests can affect the totals.</p><p>Filter values and search terms can be sent to Europe PMC, OpenAlex and Crossref. DataCite, bioRxiv and these indexes may receive identifiers. Open manuscripts are requested from Europe PMC and supported publisher or repository domains. The optional recent-feed check sends query terms to public indexes.</p><p>PDF files you attach are processed on this device. This app does not upload them. Avoid confidential queries. Search Guru keeps searches, bookmarks and tracking in memory in this tab. No shared history is published. Clear the session before another person uses your screen. Browser history, network logs and downloads are outside the app. Old versions may have stored records locally. To remove those, clear site data in your browser. Feedback sends your name, email and message through Web3Forms only when you press Send feedback. No query, DOI or PDF is attached automatically.</p><h3>Coverage</h3><p>Capped samples (up to 490 rows in a standard search, or 513 with filters) are searched per run. Some channels emphasize biomedical records. Wider topic searches and preprints via OpenAlex provide cross-disciplinary coverage. The local model is optimized for English. A partial outage can reduce matches. The audit shows requests and excluded records.</p><p>For body analysis, the reader checks the DOI and title of open XML, or the first page of a text PDF for a matching title or DOI plus title overlap. PDF versions may differ. Size limits are 12 MiB for remote documents, 20 MB for local PDFs and 180 pages. Some providers block browser access even when you can read the article in a tab.</p><h3>Recent leads</h3><p>Feed checks are separate from the ranked list. A timer attempts a check every five minutes while enabled on this page. Sleeping devices and browser throttling can delay it. Only already exposed metadata can appear. Run the search again for a fresh verified shortlist.</p><h3>Explore separately</h3><p>Results from these external links are not ingested into the ranking.</p>'+external($('keyword').value,$('question').value))
 }
 $('about').onclick=about;$('privacy').onclick=$('compare').onclick=privacy;
 
@@ -985,6 +1033,7 @@ $('form').onsubmit=async e=>{
  }
  resetView();render();
  freshText();if(!db.x.vector){$('profile').value='Lexical';render()}const issues=db.screen.filter(r=>/unavailable|request failed/i.test(r.failure||'')).length,failed=db.log.filter(s=>s.error).length;
+ if(db.log.length>failed)void showActivity('searches');
  $('status').textContent='Live · '+new Date(db.time).toLocaleString()+' · '+(db.log.length-failed)+'/'+db.log.length+' index requests · '+(db.x.vector?'MiniLM active':'Model unavailable · lexical only')+(failed?' · Partial coverage':'')+(issues?' · '+issues+' unavailable checks':'')+trackingMsg+' · Scores measure text match only.';
  }catch(ex){
  $('status').textContent=(c.signal.aborted?'Search cancelled.':'Search failed. '+ex.message)+(db?' Showing the prior run for “'+shortQuery(db.x)+'”.':'');if(db)render();
@@ -1388,6 +1437,7 @@ function pilot(){
   try{
    const res=await fetch('https://api.web3forms.com/submit',{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(22000)});
    if(!res.ok||(await res.json()).success!==true)throw Error('unconfirmed');
+   void showActivity('feedback');
    form.reset();form.innerHTML='<div role="status" class="sgSuccess"><h3>Thanks for your feedback.</h3><p>Web3Forms accepted your message for delivery to Shivam.</p></div><button class="btn primary" type="button">Done</button>';
    form.querySelector('button').onclick=close;
   }catch{status.textContent='Delivery could not be confirmed. Check your connection and try again. Your draft stays here until you close this window.';button.disabled=false}
@@ -1400,7 +1450,7 @@ function endSession(){
  if(controller)controller.abort();
  $('form').reset();$('sgContact')?.reset();saved.length=0;tracks.length=0;earlierRuns.clear();
  document.body.style.visibility='hidden';
- location.replace(location.pathname);
+ location.replace(location.pathname+'?cleared');
 }
 $('clearTab').onclick=()=>{
  pop('<h2>Clear this session?</h2><p>This closes the current search and clears papers, filters, attached documents, bookmarks and tracked searches from this tab. Downloaded files and messages already sent will remain.</p><div class="row"><button class="btn primary" id="endSession">Clear this tab</button><button class="link" id="keepSession">Cancel</button></div>');

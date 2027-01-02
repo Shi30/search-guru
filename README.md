@@ -38,6 +38,12 @@ Scores measure textual relevance. A metadata match cannot certify peer review or
 
 For accessible articles with a PMC identifier, the reader tries Europe PMC and then PubMed Central via NCBI. Both copies must pass the same DOI and title checks before use. The comparison displays the source and section for article passages.
 
+## Community activity
+
+[Public totals](https://search-guru-activity-shi30.snappygoldfinch512.chatgpt.site/) began in January 2027. Each visit loads the live page, each completed search receives at least one successful index response, and feedback counts after Web3Forms accepts the message. Repeat actions count. Clearing a session, changing filters without searching, background feed checks and failed submissions do not add events. The totals are approximate. Blocking requests, automated activity and legitimate testing can affect them.
+
+The live site sends one of three fixed labels to the counter. It omits cookies and referrers and sends no identifier, paper, query or form content. The counter database stores three numbers in one row. Hosting providers still process network requests. A counter outage leaves search and feedback available.
+
 ## Privacy
 
 There is no shared search history. Results, bookmarks and tracked searches live in the open tab. Reloading, closing the tab or choosing **Clear session** clears the current state. Clear the session before handing someone your device. Previous downloads and older versions' site data may remain on your device. Clear old site data through browser settings if needed.
