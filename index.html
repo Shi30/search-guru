@@ -294,7 +294,7 @@ body:has(#workspace:not([hidden])) #intro>* ,body.working #intro>*,body.working 
 <div class="sgMeta"><strong>Community activity</strong><a href="https://search-guru-activity-shi30.snappygoldfinch512.chatgpt.site/" target="_blank" rel="noopener noreferrer">How totals work ↗</a></div>
 <dl hidden id="activityTotals"><div><dt>Visits</dt><dd id="activity-visits"></dd></div><div><dt>Searches</dt><dd id="activity-searches"></dd></div><div><dt>Feedback received</dt><dd id="activity-feedback"></dd></div></dl>
 <span id="activityNote">Loading totals…</span></section>
-<footer><div class="titlebar"><span>Developed by Shivam Pandit · Beta</span><div class="row"><button id="mobileTracks" class="link" onclick="tracking()">Tracked searches</button><button class="link" id="feedback">Feedback</button><button class="link" id="licenses">Model &amp; licenses</button><button class="link" id="compare">Other platforms ↗</button><button class="link" id="privacy">Coverage &amp; privacy</button></div></div></footer>
+<footer><div class="titlebar"><span>Developed by Shivam Pandit · Free for the research community</span><div class="row"><button id="mobileTracks" class="link" onclick="tracking()">Tracked searches</button><button class="link" id="feedback">Feedback</button><button class="link" id="licenses">Model &amp; licenses</button><button class="link" id="compare">Other platforms ↗</button><button class="link" id="privacy">Coverage &amp; privacy</button></div></div></footer>
 </main>
 <dialog id="modal"><button id="close" aria-label="Close">×</button><div id="body"></div></dialog>
 <script>
@@ -1351,7 +1351,7 @@ $('fresh').onclick=()=>{if(lastFresh)showFresh();else recent(db,true)};
 $('auto').onchange=()=>{clearInterval(timer);if($('auto').checked){recent(db,false);timer=setInterval(()=>{if(!controller)recent(db,false)},300000)}};
 async function licenses(){
  const text=async k=>esc(new TextDecoder().decode(await unpack(k)));
- pop('<h2>Local components</h2><p>'+link('https://huggingface.co/Xenova/all-MiniLM-L6-v2','MiniLM quantized ONNX weights and vocabulary')+' · Apache 2.0. The custom WordPiece tokenizer and mean pooling use ONNX Runtime Web 1.17.3. PDF.js 6.5.438 reads text on this device.</p>'+ (await Promise.all(['apache','mit','third','pdfLicense'].map(async k=>'<details><summary>'+k+'</summary><pre style="white-space:pre-wrap">'+await text(k)+'</pre></details>'))).join(''))
+ pop('<h2>Software licenses</h2><p>Search Guru’s original code is available under the <a href="https://github.com/Shi30/search-guru/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>.</p><h3>Third-party components</h3><p>'+link('https://huggingface.co/Xenova/all-MiniLM-L6-v2','MiniLM quantized ONNX weights and vocabulary')+' · Apache 2.0. The custom WordPiece tokenizer and mean pooling use ONNX Runtime Web 1.17.3. PDF.js 6.5.438 reads text on this device.</p>'+ (await Promise.all(['apache','mit','third','pdfLicense'].map(async k=>'<details><summary>'+k+'</summary><pre style="white-space:pre-wrap">'+await text(k)+'</pre></details>'))).join(''))
 }
 $('licenses').onclick=licenses;
 

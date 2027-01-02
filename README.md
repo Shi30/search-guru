@@ -52,6 +52,10 @@ Search terms, filter values and paper identifiers go to external scholarly servi
 
 **Give feedback** sends the name, email and message you enter via [Web3Forms](https://web3forms.com/privacy) to Shivam Pandit. Search Guru does not attach queries, results or files. Leave confidential information out of the message. Regular dashboard submissions are set to expire after seven days. Email copies remain in the recipient's inbox.
 
+## License
+
+Search Guru’s original code is available under the [MIT License](LICENSE). The bundled model, runtime, PDF reader and other third-party components retain their own licenses. Open **Model & licenses** in the website footer for those notices. Papers and abstracts remain subject to their respective terms.
+
 ## Maintaining this project
 
 GitHub Pages publishes the root of the main branch. The site is plain HTML, JavaScript and CSS. Use the GitHub pencil icon to edit a file. For larger updates, make a branch and review the changes before merging. After a change to main, check the Pages deployment under **Actions**.
